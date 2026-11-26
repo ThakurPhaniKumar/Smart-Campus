@@ -1,0 +1,20 @@
+-- Seed subjects, placement drives, and study materials
+-- Users are created via Supabase Auth ( signUp ) so they get auth.users entries.
+-- This migration only seeds reference / shared data.
+
+INSERT INTO subjects (code, name, credits, faculty_name, semester, syllabus_units) VALUES
+('CS301', 'High-Performance Computing', 4, 'Dr. K. V. Rao', 6,
+  '[{"unit":"Unit I","title":"Parallel Computing Fundamentals","topics":"Flynn''s Taxonomy, Moore''s Law, Amdahl''s Law, Gustafson''s Law, Speedup Limits."},{"unit":"Unit II","title":"Hardware & Memory Models","topics":"SMP, NUMA architectures, Cache Coherence, Snooping and Directory protocols."},{"unit":"Unit III","title":"Shared-Memory with OpenMP","topics":"Compiler Directives, Parallel Loops, Synchronization, Reduction clauses."},{"unit":"Unit IV","title":"Distributed Memory with MPI","topics":"Point-to-point and Collective communication (Broadcast, Scatter, Gather, Reduce)."},{"unit":"Unit V","title":"GPU Computing & CUDA","topics":"SIMT execution model, Grid, Block & Thread hierarchy, Shared Memory optimization."}]'::jsonb),
+('CS302', 'Compiler Design & Automata', 4, 'Prof. S. Meenakshi', 6,
+  '[{"unit":"Unit I","title":"Lexical Analysis","topics":"Regular expressions, NFA/DFA conversion, LEX tool, Token generation."},{"unit":"Unit II","title":"Syntax Analysis","topics":"CFG, LL(1) Parsing, LR(0), SLR(1), LALR(1) Parsing tables, YACC."},{"unit":"Unit III","title":"Syntax Directed Translation","topics":"Synthesized and Inherited attributes, Intermediate code generation."},{"unit":"Unit IV","title":"Code Optimization","topics":"Basic blocks, Flow graphs, Loop optimization, Dead code elimination."},{"unit":"Unit V","title":"Target Code Generation","topics":"Register allocation via Graph Coloring, DAG representation."}]'::jsonb),
+('CS304', 'Distributed Cloud Systems', 3, 'Prof. Anil Mehta', 6,
+  '[{"unit":"Unit I","title":"Virtualization & Containers","topics":"Type 1/2 Hypervisors, Docker & Kubernetes fundamentals."},{"unit":"Unit II","title":"Consensus Protocols","topics":"CAP Theorem, Raft & Paxos consensus, Dynamo & Spanner architectures."},{"unit":"Unit III","title":"Microservices & Serverless","topics":"REST, gRPC, Event-driven computing, AWS Lambda, API Gateways."},{"unit":"Unit IV","title":"Cloud Security & IAM","topics":"Multi-tenancy isolation, Data encryption at rest and in transit."},{"unit":"Unit V","title":"Big Data Processing","topics":"MapReduce, Apache Spark RDDs & DataFrames, Kafka streams."}]'::jsonb),
+('CE310', 'Environmental Engineering & Sustainability', 3, 'Dr. P. Sharmila', 6,
+  '[{"unit":"Unit I","title":"Air Pollution Control","topics":"Particulate matters, Electrostatic Precipitators (ESP), Scrubbers, AQI."},{"unit":"Unit II","title":"Wastewater Treatment","topics":"Sedimentation, Trickling filters, Activated Sludge Process (ASP)."},{"unit":"Unit III","title":"Solid Waste Management","topics":"Sanitary landfills, Leachate collection, Incineration, Circular economy."},{"unit":"Unit IV","title":"Renewable Energy & Carbon Capture","topics":"Solar PV, Carbon sequestration, Carbon footprint measurement."},{"unit":"Unit V","title":"EIA Methodologies","topics":"Environmental Impact Assessment steps, Audit guidelines & legislation."}]'::jsonb)
+ON CONFLICT DO NOTHING;
+
+INSERT INTO placement_drives (company, role, ctc, location, min_cgpa, deadline, description) VALUES
+('Google Cloud Platform (GCP)', 'Associate Cloud Solutions & Systems Engineer', '₹28.5 LPA', 'Hyderabad / Bengaluru', 8.0, '2026-09-08', 'Hiring graduates with strong foundations in distributed computing, OS, cloud architectures, and data structures.'),
+('NVIDIA Accelerated Computing', 'System Software Engineer (HPC / CUDA)', '₹32.0 LPA', 'Bengaluru / Pune', 8.5, '2026-09-12', 'Focus on C++, CUDA, OpenMP, GPU kernel optimization, and memory hierarchy performance engineering.'),
+('Microsoft IDC', 'Software Development Engineer I (Azure Platform)', '₹26.0 LPA', 'Hyderabad', 7.5, '2026-09-15', 'Full-stack and cloud infrastructure software engineering on Azure microservices.')
+ON CONFLICT DO NOTHING;

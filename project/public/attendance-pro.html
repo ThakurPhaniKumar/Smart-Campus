@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Attendance Pro — Weekly & Subject-Wise Analytics</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .smooth-transition {
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .hero-gradient {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #0f172a 100%);
+    }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px -6px rgba(15, 23, 42, 0.08);
+    }
+    body.dark-mode {
+      background-color: #090d16;
+      color: #f8fafc;
+    }
+    body.dark-mode .surface-card {
+      background-color: #111827 !important;
+      border-color: #1f2937 !important;
+      color: #f8fafc !important;
+    }
+    body.dark-mode .surface-sub {
+      background-color: #1e293b !important;
+      border-color: #334155 !important;
+      color: #e2e8f0 !important;
+    }
+    body.dark-mode .text-main {
+      color: #f8fafc !important;
+    }
+    body.dark-mode .text-muted {
+      color: #94a3b8 !important;
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: white !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col smooth-transition">
+
+  <!-- Executive Top Header -->
+  <header class="hero-gradient text-white border-b border-slate-800 sticky top-0 z-30 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center text-white font-bold shadow-md border border-indigo-400/30">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-extrabold text-base sm:text-lg tracking-tight text-white">Academic Attendance Pro</h1>
+            <span id="examEligibilityBadge" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+              ✓ Exam Eligible
+            </span>
+          </div>
+          <p class="text-xs text-slate-300">B.Tech CS &amp; AI • Live Portal Sync (Last Updated: 06-11-2026)</p>
+        </div>
+      </div>
+
+      <!-- View Mode Switcher Tabs -->
+      <div class="no-print flex flex-wrap items-center bg-slate-900/90 p-1 rounded-xl border border-slate-700/80 gap-1" role="tablist">
+        <button type="button" data-view="both" class="view-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-sm smooth-transition">
+          Weekly + Subject View
+        </button>
+        <button type="button" data-view="subjects-only" class="view-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white smooth-transition">
+          Only Subject Attendance
+        </button>
+        <button type="button" data-view="weekly-only" class="view-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white smooth-transition">
+          Only Weekly Log
+        </button>
+      </div>
+
+      <!-- Action Toolbar -->
+      <div class="no-print flex flex-wrap items-center gap-2">
+        <div class="flex items-center gap-1.5 bg-slate-800/90 px-2.5 py-1.5 rounded-lg border border-slate-700 text-xs">
+          <label for="targetPctSelect" class="text-slate-400">Requirement:</label>
+          <select id="targetPctSelect" class="bg-transparent font-semibold text-white focus:outline-none cursor-pointer">
+            <option value="75" class="text-slate-900" selected>75% Min</option>
+            <option value="80" class="text-slate-900">80% Goal</option>
+            <option value="85" class="text-slate-900">85% Safe</option>
+          </select>
+        </div>
+        <button type="button" id="exportCsvBtn" class="px-3 py-1.5 rounded-lg border border-indigo-400/40 bg-indigo-500/20 hover:bg-indigo-500/30 text-xs font-semibold text-indigo-200 smooth-transition">
+          Export CSV
+        </button>
+        <button type="button" id="resetDataBtn" class="px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 smooth-transition">
+          Reset Portal Data
+        </button>
+        <button type="button" id="themeToggleBtn" class="px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 smooth-transition" aria-label="Toggle dark mode">
+          Theme
+        </button>
+        <button type="button" id="printDashboardBtn" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white shadow-sm smooth-transition">
+          Print
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 py-6 flex-1 space-y-6">
+
+    <!-- Top Executive KPI Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="surface-card bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm card-hover smooth-transition">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Overall Subject %</span>
+          <span id="kpiOverallBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Above 75%</span>
+        </div>
+        <div class="flex items-baseline gap-2 mt-2">
+          <span id="kpiOverallPct" class="text-3xl font-extrabold text-indigo-600 mono">88.79%</span>
+          <span id="kpiSafeSkipsTotal" class="text-xs font-semibold text-emerald-600">+21 Safe Buffer</span>
+        </div>
+        <p id="kpiOverallSub" class="text-xs text-muted text-slate-500 mt-1.5">103 Present / 116 Held (180 Total LTP)</p>
+      </div>
+
+      <div class="surface-card bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm card-hover smooth-transition">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Last Week Attendance</span>
+          <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">5 Days Streak</span>
+        </div>
+        <div class="flex items-baseline gap-2 mt-2">
+          <span id="kpiWeeklyPct" class="text-3xl font-extrabold text-emerald-600 mono">100.0%</span>
+          <span class="text-xs font-semibold text-emerald-600">Perfect Week</span>
+        </div>
+        <p id="kpiWeeklySub" class="text-xs text-muted text-slate-500 mt-1.5">18 Attended / 18 Held Classes</p>
+      </div>
+
+      <div class="surface-card bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm card-hover smooth-transition">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Top Performing Course</span>
+          <span class="text-[11px] font-semibold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded">Rank #1</span>
+        </div>
+        <div class="mt-2">
+          <span id="kpiHighestPct" class="text-2xl font-extrabold text-main text-slate-900 mono">92.00%</span>
+        </div>
+        <p id="kpiHighestName" class="text-xs text-muted text-slate-500 truncate mt-1.5 font-medium">AUGMENTED AND VIRTUAL REALITY (23/25)</p>
+      </div>
+
+      <div class="surface-card bg-white rounded-2xl p-5 border border-slate-200/90 shadow-sm card-hover smooth-transition">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Priority Watch Subject</span>
+          <span class="text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">Closest to 75%</span>
+        </div>
+        <div class="mt-2">
+          <span id="kpiLowestPct" class="text-2xl font-extrabold text-amber-600 mono">79.17%</span>
+        </div>
+        <p id="kpiLowestName" class="text-xs text-muted text-slate-500 truncate mt-1.5 font-medium">DATA CENTER OPERATIONS AND INFRASTRUCTURE (19/24)</p>
+      </div>
+    </section>
+
+    <!-- Visual Analytics Row (Chart.js Bar + Doughnut Breakdown) -->
+    <section id="analyticsSection" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="surface-card lg:col-span-8 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-sm font-bold text-main text-slate-900">Subject-Wise Attendance vs. Target Benchmark</h2>
+            <p class="text-xs text-muted text-slate-500">Compares current attendance % (solid) with max projected semester % if remaining classes are attended</p>
+          </div>
+          <span class="mono text-xs font-semibold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700">4 Core Subjects</span>
+        </div>
+        <div class="relative h-64">
+          <canvas id="subjectBarChart"></canvas>
+        </div>
+      </div>
+
+      <div class="surface-card lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
+        <div>
+          <h2 class="text-sm font-bold text-main text-slate-900">Semester Class Distribution</h2>
+          <p class="text-xs text-muted text-slate-500">Breakdown of 180 total LTP syllabus hours</p>
+        </div>
+        <div class="relative h-52 my-2">
+          <canvas id="overallDoughnutChart"></canvas>
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-center text-xs pt-2 border-t border-slate-100">
+          <div>
+            <span class="text-[11px] text-slate-400 block">Attended</span>
+            <span id="chartLegendPr" class="mono font-bold text-emerald-600">103 Cls</span>
+          </div>
+          <div>
+            <span class="text-[11px] text-slate-400 block">Missed</span>
+            <span id="chartLegendAbs" class="mono font-bold text-rose-500">13 Cls</span>
+          </div>
+          <div>
+            <span class="text-[11px] text-slate-400 block">Remaining</span>
+            <span id="chartLegendRem" class="mono font-bold text-indigo-600">64 Cls</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 1: COMBINED PORTAL TABLES (Last Week Attendance % + Course Wise Attendance %) -->
+    <section id="sectionCombined" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left Panel: Last Week Attendance % (5 cols) -->
+      <div id="weeklyPanelContainer" class="surface-card lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-slate-800 text-white px-5 py-3.5 flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-bold tracking-wide">Last Week Attendance %</h2>
+            <p class="text-[11px] text-slate-400">Daily Held vs. Attended Log</p>
+          </div>
+          <span id="weeklyHeaderBadge" class="mono text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+            18 / 18 (100%)
+          </span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="surface-sub border-b border-slate-200 bg-slate-50 text-slate-600 font-semibold">
+                <th class="py-3 px-4">S.No</th>
+                <th class="py-3 px-4">Date</th>
+                <th class="py-3 px-4 text-center">Held</th>
+                <th class="py-3 px-4 text-center">Attend</th>
+                <th class="py-3 px-4 text-right">Status</th>
+              </tr>
+            </thead>
+            <tbody id="weeklyTableBody" class="divide-y divide-slate-200">
+              <!-- Populated by JS -->
+            </tbody>
+            <tfoot>
+              <tr class="surface-sub bg-slate-50 font-bold text-slate-900 border-t-2 border-slate-200">
+                <td colspan="2" class="py-3 px-4">Weekly Total</td>
+                <td id="weeklyTotalHeld" class="py-3 px-4 text-center mono">18</td>
+                <td id="weeklyTotalAttend" class="py-3 px-4 text-center mono text-emerald-600">18</td>
+                <td id="weeklyTotalPct" class="py-3 px-4 text-right mono text-emerald-600">100.00%</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <!-- Add a Weekly Day Row -->
+        <form id="addWeeklyForm" class="no-print surface-sub p-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-end gap-2">
+          <div class="flex-1 min-w-[120px]">
+            <label for="newWeekDate" class="block text-[11px] font-medium text-slate-500 mb-1">Log Date (DD-MM-YYYY)</label>
+            <input id="newWeekDate" type="text" placeholder="07-11-2026" value="07-11-2026" class="w-full text-xs rounded-lg border border-slate-300 px-2.5 py-1.5 bg-white text-slate-900" />
+          </div>
+          <div class="w-20">
+            <label for="newWeekHeld" class="block text-[11px] font-medium text-slate-500 mb-1">Held</label>
+            <input id="newWeekHeld" type="number" min="1" max="12" value="4" class="w-full text-xs rounded-lg border border-slate-300 px-2.5 py-1.5 bg-white text-slate-900 mono" />
+          </div>
+          <div class="w-20">
+            <label for="newWeekAttend" class="block text-[11px] font-medium text-slate-500 mb-1">Attend</label>
+            <input id="newWeekAttend" type="number" min="0" max="12" value="4" class="w-full text-xs rounded-lg border border-slate-300 px-2.5 py-1.5 bg-white text-slate-900 mono" />
+          </div>
+          <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold smooth-transition">
+            + Add Day
+          </button>
+        </form>
+      </div>
+
+      <!-- Right Panel: Course Wise Attendance % (7 cols) -->
+      <div id="courseTablePanelContainer" class="surface-card lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-slate-800 text-white px-5 py-3.5 flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-bold tracking-wide">Course Wise Attendance %</h2>
+            <p class="text-[11px] text-slate-400">Official Subject Wise Portal Breakdown</p>
+          </div>
+          <span id="courseHeaderBadge" class="mono text-xs font-semibold px-2.5 py-1 rounded-lg bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">
+            103 / 116 (88.79%)
+          </span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="surface-sub border-b border-slate-200 bg-slate-50 text-slate-600 font-semibold">
+                <th class="py-3 px-3.5">S.No</th>
+                <th class="py-3 px-3.5">Course Name</th>
+                <th class="py-3 px-3 text-center">LTP Cls</th>
+                <th class="py-3 px-3 text-center">Held Cls</th>
+                <th class="py-3 px-3 text-center">PR</th>
+                <th class="py-3 px-3 text-center">Absent</th>
+                <th class="py-3 px-3.5 text-right">Attendance %</th>
+              </tr>
+            </thead>
+            <tbody id="courseTableBody" class="divide-y divide-slate-200">
+              <!-- Populated by JS -->
+            </tbody>
+            <tfoot>
+              <tr class="surface-sub bg-slate-50 font-bold text-slate-900 border-t-2 border-slate-200">
+                <td colspan="2" class="py-3 px-3.5">Total All Courses</td>
+                <td id="courseTotalLtp" class="py-3 px-3 text-center mono">180</td>
+                <td id="courseTotalHeld" class="py-3 px-3 text-center mono">116</td>
+                <td id="courseTotalPr" class="py-3 px-3 text-center mono text-emerald-600">103</td>
+                <td id="courseTotalAbsent" class="py-3 px-3 text-center mono text-rose-500">13</td>
+                <td id="courseTotalPct" class="py-3 px-3.5 text-right mono text-indigo-600">88.79%</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEPARATE ONLY SUBJECT ATTENDANCE SECTION (Executive Cards + Filter/Sort + What-If Simulator) -->
+    <section id="sectionSubjectsOnly" class="space-y-4">
+      <div class="surface-card bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">Separate Subject-Only View</span>
+            <span class="text-xs text-slate-400">• Individual Course Analyzer &amp; Bunk Calculator</span>
+          </div>
+          <h2 class="text-lg font-extrabold text-main text-slate-900 mt-1">Individual Subject Attendance Breakdown</h2>
+          <p class="text-xs text-muted text-slate-500">Simulate upcoming classes with <code class="mono text-emerald-600 font-semibold">+1 Present</code> or <code class="mono text-rose-500 font-semibold">+1 Absent</code>, or filter and sort your subjects below.</p>
+        </div>
+
+        <!-- Filter & Sort Controls -->
+        <div class="no-print flex flex-wrap items-center gap-2">
+          <input
+            id="subjectSearchInput"
+            type="text"
+            placeholder="Search subject..."
+            class="text-xs rounded-xl border border-slate-300 px-3 py-2 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+          <select id="subjectSortSelect" aria-label="Sort subjects" class="text-xs rounded-xl border border-slate-300 px-3 py-2 bg-white text-slate-900 font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="default">Sort: Portal Order</option>
+            <option value="high">Sort: Highest % First</option>
+            <option value="low">Sort: Lowest % First</option>
+            <option value="held">Sort: Most Classes Held</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Subject Cards Grid -->
+      <div id="subjectCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Populated by JavaScript -->
+      </div>
+
+      <!-- Add Custom Subject Bar -->
+      <form id="addCourseForm" class="no-print surface-card bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-end gap-3">
+        <div class="flex-1 min-w-[200px]">
+          <label for="newCourseName" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Add Another Subject / Lab</label>
+          <input id="newCourseName" type="text" placeholder="e.g. CLOUD COMPUTING LAB" class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2 bg-white text-slate-900" />
+        </div>
+        <div class="w-24">
+          <label for="newCourseLtp" class="block text-[11px] font-medium text-slate-500 mb-1">LTP Cls</label>
+          <input id="newCourseLtp" type="number" min="1" max="120" value="36" class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2 bg-white text-slate-900 mono" />
+        </div>
+        <div class="w-24">
+          <label for="newCourseHeld" class="block text-[11px] font-medium text-slate-500 mb-1">Held Cls</label>
+          <input id="newCourseHeld" type="number" min="1" max="120" value="20" class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2 bg-white text-slate-900 mono" />
+        </div>
+        <div class="w-24">
+          <label for="newCoursePr" class="block text-[11px] font-medium text-slate-500 mb-1">Present (PR)</label>
+          <input id="newCoursePr" type="number" min="0" max="120" value="18" class="w-full text-xs rounded-xl border border-slate-300 px-3 py-2 bg-white text-slate-900 mono" />
+        </div>
+        <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shadow-sm smooth-transition">
+          + Add Subject
+        </button>
+      </form>
+    </section>
+
+  </main>
+
+  <script>
+    // --- INITIAL PORTAL DATA FROM SCREENSHOT ---
+    const initialWeeklyData = [
+      { id: 1, date: '06-11-2026', dayName: 'Friday', held: 6, attend: 6 },
+      { id: 2, date: '04-11-2026', dayName: 'Wednesday', held: 3, attend: 3 },
+      { id: 3, date: '03-11-2026', dayName: 'Tuesday', held: 3, attend: 3 },
+      { id: 4, date: '02-11-2026', dayName: 'Monday', held: 2, attend: 2 },
+      { id: 5, date: '30-10-2026', dayName: 'Friday', held: 4, attend: 4 }
+    ];
+
+    const initialCoursesData = [
+      { id: 1, code: 'CS-701', name: 'QUANTUM COMPUTING', ltp: 48, held: 31, pr: 28 },
+      { id: 2, code: 'CS-702', name: 'AUGMENTED AND VIRTUAL REALITY', ltp: 48, held: 25, pr: 23 },
+      { id: 3, code: 'CS-703', name: 'REINFORCEMENT LEARNING', ltp: 48, held: 36, pr: 33 },
+      { id: 4, code: 'CS-704', name: 'DATA CENTER OPERATIONS AND INFRASTRUCTURE', ltp: 36, held: 24, pr: 19 }
+    ];
+
+    const state = {
+      view: 'both',
+      targetPct: 75,
+      searchQuery: '',
+      sortBy: 'default',
+      darkMode: false,
+      weekly: JSON.parse(JSON.stringify(initialWeeklyData)),
+      courses: JSON.parse(JSON.stringify(initialCoursesData))
+    };
+
+    let barChartInstance = null;
+    let doughnutChartInstance = null;
+
+    // --- HELPER: CALCULATE SAFE SKIPS OR CLASSES NEEDED ---
+    function getThresholdAdvice(held, pr, targetPct) {
+      const target = targetPct / 100;
+      const currentPct = held > 0 ? (pr / held) * 100 : 0;
+
+      if (currentPct >= targetPct) {
+        const maxMisses = Math.floor(pr / target - held);
+        if (maxMisses <= 0) {
+          return {
+            status: 'borderline',
+            safeSkips: 0,
+            text: `On the ${targetPct}% boundary — attend next class to stay safe.`
+          };
+        }
+        return {
+          status: 'safe',
+          safeSkips: maxMisses,
+          text: `Safe Buffer: Can miss up to ${maxMisses} upcoming ${maxMisses === 1 ? 'class' : 'classes'} and stay ≥ ${targetPct}%.`
+        };
+      } else {
+        const needed = Math.ceil((target * held - pr) / (1 - target));
+        return {
+          status: 'warning',
+          safeSkips: -needed,
+          text: `Action Needed: Attend next ${needed} consecutive ${needed === 1 ? 'class' : 'classes'} to reach ${targetPct}%.`
+        };
+      }
+    }
+
+    // --- CHARTS INITIALIZATION & UPDATE ---
+    function updateCharts() {
+      if (typeof Chart === 'undefined') return;
+
+      const labels = state.courses.map(c => c.name.length > 22 ? c.name.slice(0, 20) + '…' : c.name);
+      const currentPcts = state.courses.map(c => c.held > 0 ? Number(((c.pr / c.held) * 100).toFixed(2)) : 0);
+      const projectedPcts = state.courses.map(c => {
+        const rem = Math.max(0, c.ltp - c.held);
+        const totalPossible = c.held + rem;
+        return totalPossible > 0 ? Number((((c.pr + rem) / totalPossible) * 100).toFixed(2)) : 100;
+      });
+
+      const barColors = currentPcts.map(pct =>
+        pct >= 85 ? '#10b981' : pct >= state.targetPct ? '#f59e0b' : '#f43f5e'
+      );
+
+      const barCtx = document.getElementById('subjectBarChart');
+      if (barCtx) {
+        if (barChartInstance) barChartInstance.destroy();
+        barChartInstance = new Chart(barCtx, {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [
+              {
+                label: 'Current Attendance %',
+                data: currentPcts,
+                backgroundColor: barColors,
+                borderRadius: 8,
+                barPercentage: 0.55
+              },
+              {
+                label: 'Max Possible Final % (if 100% of remaining attended)',
+                data: projectedPcts,
+                backgroundColor: 'rgba(99, 102, 241, 0.22)',
+                borderColor: '#6366f1',
+                borderWidth: 1.5,
+                borderRadius: 8,
+                barPercentage: 0.55
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                position: 'bottom',
+                labels: { boxWidth: 12, font: { size: 11 } }
+              }
+            },
+            scales: {
+              y: {
+                min: 50,
+                max: 100,
+                ticks: { callback: v => v + '%', font: { size: 11 } }
+              },
+              x: {
+                ticks: { font: { size: 10, weight: '600' } }
+              }
+            }
+          }
+        });
+      }
+
+      const totalLtp = state.courses.reduce((acc, c) => acc + c.ltp, 0);
+      const totalHeld = state.courses.reduce((acc, c) => acc + c.held, 0);
+      const totalPr = state.courses.reduce((acc, c) => acc + c.pr, 0);
+      const totalAbs = Math.max(0, totalHeld - totalPr);
+      const totalRem = Math.max(0, totalLtp - totalHeld);
+
+      document.getElementById('chartLegendPr').textContent = `${totalPr} Cls`;
+      document.getElementById('chartLegendAbs').textContent = `${totalAbs} Cls`;
+      document.getElementById('chartLegendRem').textContent = `${totalRem} Cls`;
+
+      const doughnutCtx = document.getElementById('overallDoughnutChart');
+      if (doughnutCtx) {
+        if (doughnutChartInstance) doughnutChartInstance.destroy();
+        doughnutChartInstance = new Chart(doughnutCtx, {
+          type: 'doughnut',
+          data: {
+            labels: ['Present (PR)', 'Absent', 'Remaining LTP'],
+            datasets: [{
+              data: [totalPr, totalAbs, totalRem],
+              backgroundColor: ['#10b981', '#f43f5e', '#6366f1'],
+              borderWidth: 0,
+              hoverOffset: 4
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '68%',
+            plugins: {
+              legend: {
+                position: 'bottom',
+                labels: { boxWidth: 10, font: { size: 11 } }
+              }
+            }
+          }
+        });
+      }
+    }
+
+    // --- RENDER DASHBOARD ---
+    function renderAll() {
+      // 1. Weekly calculations
+      const totalWeekHeld = state.weekly.reduce((acc, d) => acc + d.held, 0);
+      const totalWeekAttend = state.weekly.reduce((acc, d) => acc + d.attend, 0);
+      const weekPct = totalWeekHeld > 0 ? (totalWeekAttend / totalWeekHeld) * 100 : 0;
+
+      document.getElementById('kpiWeeklyPct').textContent = `${weekPct.toFixed(1)}%`;
+      document.getElementById('kpiWeeklySub').textContent = `${totalWeekAttend} Attended / ${totalWeekHeld} Held Classes`;
+      document.getElementById('weeklyHeaderBadge').textContent = `${totalWeekAttend} / ${totalWeekHeld} (${weekPct.toFixed(0)}%)`;
+      document.getElementById('weeklyTotalHeld').textContent = totalWeekHeld;
+      document.getElementById('weeklyTotalAttend').textContent = totalWeekAttend;
+      document.getElementById('weeklyTotalPct').textContent = `${weekPct.toFixed(2)}%`;
+
+      const weeklyTableBody = document.getElementById('weeklyTableBody');
+      weeklyTableBody.innerHTML = state.weekly.map((item, idx) => {
+        const pct = item.held > 0 ? (item.attend / item.held) * 100 : 0;
+        const badgeColor = pct >= 90
+          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+          : pct >= 75
+          ? 'bg-amber-50 text-amber-700 border-amber-200'
+          : 'bg-rose-50 text-rose-700 border-rose-200';
+        return `
+          <tr class="hover:bg-slate-50/80 smooth-transition">
+            <td class="py-3 px-4 font-semibold text-slate-500">${idx + 1}</td>
+            <td class="py-3 px-4">
+              <div class="font-bold text-sky-600 mono">${item.date}</div>
+              <div class="text-[10px] text-slate-400">${item.dayName || 'Logged Day'}</div>
+            </td>
+            <td class="py-3 px-4 text-center font-semibold mono">${item.held}</td>
+            <td class="py-3 px-4 text-center font-semibold mono text-emerald-600">${item.attend}</td>
+            <td class="py-3 px-4 text-right">
+              <span class="mono text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${badgeColor}">${pct.toFixed(0)}%</span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      // 2. Course-wise calculations
+      const totalLtp = state.courses.reduce((acc, c) => acc + c.ltp, 0);
+      const totalHeld = state.courses.reduce((acc, c) => acc + c.held, 0);
+      const totalPr = state.courses.reduce((acc, c) => acc + c.pr, 0);
+      const totalAbsent = Math.max(0, totalHeld - totalPr);
+      const overallPct = totalHeld > 0 ? (totalPr / totalHeld) * 100 : 0;
+      const overallAdvice = getThresholdAdvice(totalHeld, totalPr, state.targetPct);
+
+      document.getElementById('kpiOverallPct').textContent = `${overallPct.toFixed(2)}%`;
+      document.getElementById('kpiOverallSub').textContent = `${totalPr} Present / ${totalHeld} Held (${totalLtp} Total LTP)`;
+      document.getElementById('kpiSafeSkipsTotal').textContent = overallAdvice.safeSkips >= 0
+        ? `+${overallAdvice.safeSkips} Safe Skips`
+        : `${overallAdvice.safeSkips} Needed`;
+
+      const overallBadge = document.getElementById('kpiOverallBadge');
+      const examBadge = document.getElementById('examEligibilityBadge');
+      if (overallPct >= state.targetPct) {
+        overallBadge.textContent = `Above ${state.targetPct}%`;
+        overallBadge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+        examBadge.textContent = '✓ Exam Eligible';
+        examBadge.className = 'text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
+      } else {
+        overallBadge.textContent = `Below ${state.targetPct}%`;
+        overallBadge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200';
+        examBadge.textContent = '⚠ Shortage Alert';
+        examBadge.className = 'text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-400/30';
+      }
+
+      document.getElementById('courseHeaderBadge').textContent = `${totalPr} / ${totalHeld} (${overallPct.toFixed(2)}%)`;
+      document.getElementById('courseTotalLtp').textContent = totalLtp;
+      document.getElementById('courseTotalHeld').textContent = totalHeld;
+      document.getElementById('courseTotalPr').textContent = totalPr;
+      document.getElementById('courseTotalAbsent').textContent = totalAbsent;
+      document.getElementById('courseTotalPct').textContent = `${overallPct.toFixed(2)}%`;
+
+      // Highest & Lowest Subject KPI
+      const sortedByPct = [...state.courses].sort((a, b) => (b.pr / b.held) - (a.pr / a.held));
+      if (sortedByPct.length > 0) {
+        const high = sortedByPct[0];
+        const low = sortedByPct[sortedByPct.length - 1];
+        document.getElementById('kpiHighestPct').textContent = `${((high.pr / high.held) * 100).toFixed(2)}%`;
+        document.getElementById('kpiHighestName').textContent = `${high.name} (${high.pr}/${high.held})`;
+        document.getElementById('kpiLowestPct').textContent = `${((low.pr / low.held) * 100).toFixed(2)}%`;
+        document.getElementById('kpiLowestName').textContent = `${low.name} (${low.pr}/${low.held})`;
+      }
+
+      // Render Official Course Table
+      const courseTableBody = document.getElementById('courseTableBody');
+      courseTableBody.innerHTML = state.courses.map((c, idx) => {
+        const pct = c.held > 0 ? (c.pr / c.held) * 100 : 0;
+        const absent = Math.max(0, c.held - c.pr);
+        const pillClass = pct >= 85
+          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+          : pct >= state.targetPct
+          ? 'bg-amber-50 text-amber-800 border-amber-200'
+          : 'bg-rose-50 text-rose-700 border-rose-200';
+        const barColor = pct >= 85 ? 'bg-emerald-500' : pct >= state.targetPct ? 'bg-amber-500' : 'bg-rose-500';
+
+        return `
+          <tr class="hover:bg-slate-50/80 smooth-transition">
+            <td class="py-3.5 px-3.5 font-semibold text-slate-500">${idx + 1}</td>
+            <td class="py-3.5 px-3.5">
+              <div class="font-bold text-sky-600">${c.name}</div>
+              <div class="w-32 h-1.5 bg-slate-100 rounded-full overflow-hidden mt-1">
+                <div class="h-full ${barColor} rounded-full" style="width: ${Math.min(100, pct).toFixed(0)}%"></div>
+              </div>
+            </td>
+            <td class="py-3.5 px-3 text-center mono text-slate-500">${c.ltp}</td>
+            <td class="py-3.5 px-3 text-center mono font-semibold">${c.held}</td>
+            <td class="py-3.5 px-3 text-center mono font-bold text-emerald-600">${c.pr}</td>
+            <td class="py-3.5 px-3 text-center mono text-rose-500">${absent}</td>
+            <td class="py-3.5 px-3.5 text-right">
+              <span class="mono text-xs font-bold px-2.5 py-1 rounded-full border ${pillClass}">
+                ${pct.toFixed(2)}%
+              </span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      // 3. Filter & Sort Courses for Separate Subject-Only Cards
+      let filteredCourses = state.courses.filter(c =>
+        c.name.toLowerCase().includes(state.searchQuery.toLowerCase()) ||
+        (c.code && c.code.toLowerCase().includes(state.searchQuery.toLowerCase()))
+      );
+
+      if (state.sortBy === 'high') {
+        filteredCourses.sort((a, b) => (b.pr / b.held) - (a.pr / a.held));
+      } else if (state.sortBy === 'low') {
+        filteredCourses.sort((a, b) => (a.pr / a.held) - (b.pr / b.held));
+      } else if (state.sortBy === 'held') {
+        filteredCourses.sort((a, b) => b.held - a.held);
+      }
+
+      const subjectCardsGrid = document.getElementById('subjectCardsGrid');
+      subjectCardsGrid.innerHTML = filteredCourses.map((c, idx) => {
+        const pct = c.held > 0 ? (c.pr / c.held) * 100 : 0;
+        const absent = Math.max(0, c.held - c.pr);
+        const remainingLtp = Math.max(0, c.ltp - c.held);
+        const maxPossiblePct = (c.held + remainingLtp) > 0
+          ? (((c.pr + remainingLtp) / (c.held + remainingLtp)) * 100).toFixed(1)
+          : '100.0';
+        const advice = getThresholdAdvice(c.held, c.pr, state.targetPct);
+
+        const strokeColor = pct >= 85 ? '#10b981' : pct >= state.targetPct ? '#f59e0b' : '#f43f5e';
+        const barColor = pct >= 85 ? 'bg-emerald-500' : pct >= state.targetPct ? 'bg-amber-500' : 'bg-rose-500';
+        const adviceBg = advice.status === 'safe'
+          ? 'bg-emerald-50/90 border-emerald-200 text-emerald-800'
+          : advice.status === 'borderline'
+          ? 'bg-amber-50/90 border-amber-200 text-amber-800'
+          : 'bg-rose-50/90 border-rose-200 text-rose-800';
+
+        // Circular SVG gauge parameters
+        const radius = 28;
+        const circumference = 2 * Math.PI * radius;
+        const offset = circumference - (Math.min(100, pct) / 100) * circumference;
+
+        return `
+          <div class="surface-card bg-white rounded-2xl border border-slate-200 p-5 shadow-sm card-hover smooth-transition flex flex-col justify-between space-y-4">
+            <div class="space-y-3.5">
+              <!-- Card Header with Radial SVG Progress Gauge -->
+              <div class="flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span class="mono text-[11px] font-bold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">${c.code || ('SUB-0' + (idx + 1))}</span>
+                    <span class="text-[11px] font-semibold text-slate-400">Max Final: ${maxPossiblePct}%</span>
+                  </div>
+                  <h3 class="text-sm sm:text-base font-extrabold text-main text-slate-900 mt-1.5 leading-snug">${c.name}</h3>
+                </div>
+
+                <!-- Radial Ring Gauge -->
+                <div class="relative w-18 h-18 shrink-0 flex items-center justify-center">
+                  <svg class="w-16 h-16 -rotate-90" viewBox="0 0 68 68">
+                    <circle cx="34" cy="34" r="${radius}" stroke="#e2e8f0" stroke-width="6" fill="transparent" />
+                    <circle cx="34" cy="34" r="${radius}" stroke="${strokeColor}" stroke-width="6" stroke-dasharray="${circumference.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}" stroke-linecap="round" fill="transparent" />
+                  </svg>
+                  <span class="absolute mono text-xs font-extrabold text-main text-slate-900">${pct.toFixed(1)}%</span>
+                </div>
+              </div>
+
+              <!-- Linear Progress Bar with Target Marker -->
+              <div class="space-y-1">
+                <div class="flex justify-between text-[11px] text-slate-400">
+                  <span>Syllabus Completion: ${c.held} of ${c.ltp} LTP hrs (${((c.held / c.ltp) * 100).toFixed(0)}%)</span>
+                  <span class="mono font-semibold text-slate-600">${pct.toFixed(2)}%</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full ${barColor} rounded-full smooth-transition" style="width: ${Math.min(100, pct).toFixed(1)}%"></div>
+                </div>
+              </div>
+
+              <!-- 4-Column Stat Pills -->
+              <div class="grid grid-cols-4 gap-2 text-center">
+                <div class="surface-sub bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+                  <span class="text-[10px] uppercase font-semibold text-slate-400 block">Present (PR)</span>
+                  <span class="mono text-sm font-extrabold text-emerald-600">${c.pr}</span>
+                </div>
+                <div class="surface-sub bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+                  <span class="text-[10px] uppercase font-semibold text-slate-400 block">Held Cls</span>
+                  <span class="mono text-sm font-extrabold text-main text-slate-800">${c.held}</span>
+                </div>
+                <div class="surface-sub bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+                  <span class="text-[10px] uppercase font-semibold text-slate-400 block">Absent</span>
+                  <span class="mono text-sm font-extrabold text-rose-500">${absent}</span>
+                </div>
+                <div class="surface-sub bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+                  <span class="text-[10px] uppercase font-semibold text-slate-400 block">Remaining</span>
+                  <span class="mono text-sm font-extrabold text-indigo-600">${remainingLtp}</span>
+                </div>
+              </div>
+
+              <!-- Smart Bunk / Target Calculator Callout -->
+              <div class="rounded-xl p-3 border text-xs font-medium flex items-center justify-between gap-2 ${adviceBg}">
+                <span>${advice.text}</span>
+              </div>
+            </div>
+
+            <!-- Interactive What-If Class Simulator Footer -->
+            <div class="no-print pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">What-If Simulator:</span>
+              <div class="flex items-center gap-2">
+                <button type="button" data-sim-id="${c.id}" data-sim-action="present" class="sim-course-btn px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold smooth-transition">
+                  +1 Present
+                </button>
+                <button type="button" data-sim-id="${c.id}" data-sim-action="absent" class="sim-course-btn px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold smooth-transition">
+                  +1 Absent
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Attach simulator button listeners
+      document.querySelectorAll('.sim-course-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const courseId = Number(btn.getAttribute('data-sim-id'));
+          const action = btn.getAttribute('data-sim-action');
+          const course = state.courses.find(item => item.id === courseId);
+          if (!course) return;
+          course.held += 1;
+          if (action === 'present') {
+            course.pr += 1;
+          }
+          renderAll();
+        });
+      });
+
+      // 4. Handle View Visibility
+      const sectionCombined = document.getElementById('sectionCombined');
+      const sectionSubjectsOnly = document.getElementById('sectionSubjectsOnly');
+      const analyticsSection = document.getElementById('analyticsSection');
+      const weeklyPanelContainer = document.getElementById('weeklyPanelContainer');
+      const courseTablePanelContainer = document.getElementById('courseTablePanelContainer');
+
+      if (state.view === 'both') {
+        analyticsSection.classList.remove('hidden');
+        sectionCombined.classList.remove('hidden');
+        sectionSubjectsOnly.classList.remove('hidden');
+        weeklyPanelContainer.classList.remove('hidden');
+        courseTablePanelContainer.classList.remove('hidden');
+        weeklyPanelContainer.className = 'surface-card lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden';
+        courseTablePanelContainer.className = 'surface-card lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden';
+      } else if (state.view === 'subjects-only') {
+        analyticsSection.classList.remove('hidden');
+        sectionCombined.classList.remove('hidden');
+        weeklyPanelContainer.classList.add('hidden');
+        courseTablePanelContainer.classList.remove('hidden');
+        courseTablePanelContainer.className = 'surface-card lg:col-span-12 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden';
+        sectionSubjectsOnly.classList.remove('hidden');
+      } else if (state.view === 'weekly-only') {
+        analyticsSection.classList.add('hidden');
+        sectionCombined.classList.remove('hidden');
+        weeklyPanelContainer.classList.remove('hidden');
+        courseTablePanelContainer.classList.add('hidden');
+        weeklyPanelContainer.className = 'surface-card lg:col-span-12 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden';
+        sectionSubjectsOnly.classList.add('hidden');
+      }
+
+      updateCharts();
+    }
+
+    // --- EXPORT CSV REPORT ---
+    function exportCsvReport() {
+      const lines = [
+        'SECTION 1: COURSE WISE ATTENDANCE',
+        'S.No,Course Code,Course Name,LTP Classes,Held Classes,Present (PR),Absent,Attendance %'
+      ];
+      state.courses.forEach((c, i) => {
+        const pct = c.held > 0 ? ((c.pr / c.held) * 100).toFixed(2) : '0.00';
+        lines.push(`${i + 1},${c.code || ''},"${c.name}",${c.ltp},${c.held},${c.pr},${c.held - c.pr},${pct}%`);
+      });
+      lines.push('');
+      lines.push('SECTION 2: LAST WEEK ATTENDANCE');
+      lines.push('S.No,Date,Held,Attend,Daily %');
+      state.weekly.forEach((w, i) => {
+        const pct = w.held > 0 ? ((w.attend / w.held) * 100).toFixed(2) : '0.00';
+        lines.push(`${i + 1},${w.date},${w.held},${w.attend},${pct}%`);
+      });
+
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Academic-Attendance-Report.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // --- EVENT LISTENERS ---
+    document.querySelectorAll('.view-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        state.view = tab.getAttribute('data-view');
+        document.querySelectorAll('.view-tab').forEach(t => {
+          t.className = 'view-tab px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white smooth-transition';
+        });
+        tab.className = 'view-tab px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-sm smooth-transition';
+        renderAll();
+      });
+    });
+
+    document.getElementById('targetPctSelect').addEventListener('change', (e) => {
+      state.targetPct = Number(e.target.value);
+      renderAll();
+    });
+
+    document.getElementById('subjectSearchInput').addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      renderAll();
+    });
+
+    document.getElementById('subjectSortSelect').addEventListener('change', (e) => {
+      state.sortBy = e.target.value;
+      renderAll();
+    });
+
+    document.getElementById('exportCsvBtn').addEventListener('click', exportCsvReport);
+
+    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      state.darkMode = !state.darkMode;
+      document.body.classList.toggle('dark-mode', state.darkMode);
+    });
+
+    document.getElementById('resetDataBtn').addEventListener('click', () => {
+      state.weekly = JSON.parse(JSON.stringify(initialWeeklyData));
+      state.courses = JSON.parse(JSON.stringify(initialCoursesData));
+      state.searchQuery = '';
+      document.getElementById('subjectSearchInput').value = '';
+      renderAll();
+    });
+
+    document.getElementById('printDashboardBtn').addEventListener('click', () => {
+      window.print();
+    });
+
+    document.getElementById('addWeeklyForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const dateVal = document.getElementById('newWeekDate').value.trim() || '07-11-2026';
+      const heldVal = Math.max(1, parseInt(document.getElementById('newWeekHeld').value, 10) || 1);
+      const attendVal = Math.min(heldVal, Math.max(0, parseInt(document.getElementById('newWeekAttend').value, 10) || 0));
+
+      state.weekly.unshift({
+        id: Date.now(),
+        date: dateVal,
+        dayName: 'Logged Entry',
+        held: heldVal,
+        attend: attendVal
+      });
+      renderAll();
+    });
+
+    document.getElementById('addCourseForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nameInput = document.getElementById('newCourseName');
+      const nameVal = (nameInput.value.trim() || 'NEW ELECTIVE COURSE').toUpperCase();
+      const ltpVal = Math.max(1, parseInt(document.getElementById('newCourseLtp').value, 10) || 36);
+      const heldVal = Math.min(ltpVal, Math.max(1, parseInt(document.getElementById('newCourseHeld').value, 10) || 20));
+      const prVal = Math.min(heldVal, Math.max(0, parseInt(document.getElementById('newCoursePr').value, 10) || 18));
+
+      state.courses.push({
+        id: Date.now(),
+        code: `CS-70${state.courses.length + 1}`,
+        name: nameVal,
+        ltp: ltpVal,
+        held: heldVal,
+        pr: prVal
+      });
+      nameInput.value = '';
+      renderAll();
+    });
+
+    // Initialize
+    renderAll();
+  </script>
+</body>
+</html>

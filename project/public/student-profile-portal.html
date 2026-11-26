@@ -1,0 +1,1763 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Challuri Nanda Kishore - Student Profile & Entrance Exam Portal</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Inter Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            800: '#3730a3',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #printableEmergencyCard, #printableEmergencyCard * {
+                visibility: visible;
+            }
+            #printableEmergencyCard {
+                position: absolute;
+                left: 50%;
+                top: 50%;
+                transform: translate(-50%, -50%);
+                width: 90%;
+                max-width: 520px;
+                box-shadow: none !important;
+                border: 2px solid #000 !important;
+                background: #ffffff !important;
+                color: #000000 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+        /* Custom scrollbars */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(241, 245, 249, 0.5);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #475569;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans min-h-screen flex flex-col transition-colors duration-200">
+
+    <!-- TOAST NOTIFICATION CONTAINER -->
+    <div id="toastContainer" class="fixed top-5 right-5 z-50 flex flex-col space-y-3 pointer-events-none"></div>
+
+    <!-- MAIN APP HEADER -->
+    <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30 shadow-sm transition-colors">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20 gap-4">
+                
+                <!-- Brand & Title -->
+                <div class="flex items-center space-x-3 cursor-pointer" onclick="switchMainTab('overview')">
+                    <div class="w-11 h-11 bg-gradient-to-tr from-indigo-600 to-violet-600 rounded-2xl flex items-center justify-center shadow-lg shadow-indigo-500/25">
+                        <i class="fa-solid fa-user-graduate text-2xl text-white"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center space-x-2">
+                            <span class="text-xl font-black tracking-tight bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">EduPortal</span>
+                            <span class="px-2 py-0.5 text-[10px] font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 rounded-full border border-indigo-500/20">Official Student File</span>
+                        </div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 font-medium hidden sm:block">Challuri Nanda Kishore • 2303A51638 • CSE B.Tech</p>
+                    </div>
+                </div>
+
+                <!-- Global Action Buttons -->
+                <div class="flex items-center space-x-2 sm:space-x-3">
+                    
+                    <!-- Emergency ID Pass Button -->
+                    <button onclick="openEmergencyPassModal()" 
+                        class="px-3.5 py-2.5 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 dark:hover:bg-rose-900/60 text-rose-600 dark:text-rose-400 rounded-xl text-xs sm:text-sm font-bold border border-rose-200 dark:border-rose-800 transition flex items-center space-x-2">
+                        <i class="fa-solid fa-id-badge text-rose-600"></i>
+                        <span class="hidden sm:inline">Emergency Pass</span>
+                    </button>
+
+                    <!-- Edit Profile Modal Button -->
+                    <button onclick="openEditStudentModal()" 
+                        class="px-4 py-2.5 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white rounded-xl text-xs sm:text-sm font-bold shadow-md shadow-indigo-500/20 transition flex items-center space-x-2">
+                        <i class="fa-solid fa-user-pen"></i>
+                        <span class="hidden sm:inline">Edit Record</span>
+                        <span class="sm:hidden">Edit</span>
+                    </button>
+
+                    <!-- Export Dropdown -->
+                    <div class="relative group">
+                        <button class="px-3 py-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center space-x-1.5">
+                            <i class="fa-solid fa-download"></i>
+                            <span class="hidden md:inline">Export</span>
+                            <i class="fa-solid fa-chevron-down text-[10px]"></i>
+                        </button>
+                        <div class="absolute right-0 mt-2 w-48 bg-white dark:bg-slate-900 rounded-2xl shadow-xl py-2 hidden group-hover:block z-50 text-slate-700 dark:text-slate-200 text-xs border border-slate-100 dark:border-slate-800">
+                            <button onclick="exportData('json')" class="w-full text-left px-4 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center space-x-2 font-medium">
+                                <i class="fa-solid fa-file-code text-indigo-600"></i>
+                                <span>Export JSON Data</span>
+                            </button>
+                            <button onclick="window.print()" class="w-full text-left px-4 py-2.5 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center space-x-2 font-medium">
+                                <i class="fa-solid fa-print text-emerald-600"></i>
+                                <span>Print Profile Summary</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Reset Data Button -->
+                    <button onclick="promptResetDemoData()" title="Reset to Image Data"
+                        class="p-2.5 bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 dark:bg-slate-800 dark:hover:bg-rose-900/30 dark:text-slate-300 dark:hover:text-rose-400 rounded-xl transition text-sm">
+                        <i class="fa-solid fa-rotate-left"></i>
+                    </button>
+
+                    <!-- Dark Mode Toggle -->
+                    <button onclick="toggleDarkMode()" id="themeToggleBtn" title="Toggle Theme"
+                        class="p-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-400 rounded-xl transition text-sm">
+                        <i class="fa-solid fa-moon dark:hidden"></i>
+                        <i class="fa-solid fa-sun hidden dark:block"></i>
+                    </button>
+
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- HERO STUDENT HEADER BANNER -->
+    <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white py-8 border-b border-indigo-900/40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row items-center md:items-start justify-between gap-6">
+                
+                <!-- Left Avatar & Primary Info -->
+                <div class="flex flex-col sm:flex-row items-center sm:items-start space-y-4 sm:space-y-0 sm:space-x-6 text-center sm:text-left">
+                    
+                    <!-- Portrait Placeholder -->
+                    <div class="relative group">
+                        <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-3xl bg-slate-800 border-4 border-indigo-500/40 shadow-xl overflow-hidden flex items-center justify-center text-slate-400">
+                            <i class="fa-solid fa-user-tie text-5xl"></i>
+                        </div>
+                        <span class="absolute -bottom-2 -right-2 px-2.5 py-1 bg-emerald-500 text-slate-950 font-black text-[10px] rounded-full border-2 border-slate-900 shadow uppercase tracking-wider">
+                            ACTIVE
+                        </span>
+                    </div>
+
+                    <!-- Details -->
+                    <div class="space-y-2">
+                        <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                            <span id="heroEnrolment" class="px-2.5 py-0.5 rounded-md text-xs font-mono font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                                2303A51638
+                            </span>
+                            <span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                                B.Tech UG (CSE)
+                            </span>
+                            <span id="heroBloodGroup" class="px-2.5 py-0.5 rounded-md text-xs font-extrabold bg-rose-500/20 text-rose-300 border border-rose-500/30">
+                                Blood: A+VE
+                            </span>
+                        </div>
+
+                        <h1 id="heroStudentName" class="text-2xl sm:text-3xl font-black tracking-tight text-white">
+                            CHALLURI NANDA KISHORE
+                        </h1>
+
+                        <p id="heroBranch" class="text-sm text-indigo-200 font-medium">
+                            Computer Science and Engineering • Admission Date: 2023-08-01
+                        </p>
+
+                        <!-- Quick Contact Chips -->
+                        <div class="pt-1 flex flex-wrap items-center justify-center sm:justify-start gap-3 text-xs text-slate-300">
+                            <span class="flex items-center space-x-1.5 bg-slate-800/80 px-3 py-1 rounded-lg border border-slate-700">
+                                <i class="fa-solid fa-phone text-indigo-400 text-[10px]"></i>
+                                <span id="heroMobile">9704039181</span>
+                            </span>
+                            <span class="flex items-center space-x-1.5 bg-slate-800/80 px-3 py-1 rounded-lg border border-slate-700">
+                                <i class="fa-solid fa-envelope text-indigo-400 text-[10px]"></i>
+                                <span id="heroEmail">challurinandakishore1435@gmail.com</span>
+                            </span>
+                            <span class="flex items-center space-x-1.5 bg-slate-800/80 px-3 py-1 rounded-lg border border-slate-700">
+                                <i class="fa-solid fa-location-dot text-indigo-400 text-[10px]"></i>
+                                <span>Warangal Urban, Telangana</span>
+                            </span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Right Quick Metrics Box -->
+                <div class="grid grid-cols-2 gap-3 w-full md:w-auto">
+                    <div class="bg-white/5 backdrop-blur border border-white/10 p-3.5 rounded-2xl text-center">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-300 block">SSC 10th Score</span>
+                        <span id="heroSscMarks" class="text-xl font-black text-white">100%</span>
+                        <span class="text-[10px] text-slate-400 block mt-0.5">100 / 100 Grade</span>
+                    </div>
+                    <div class="bg-white/5 backdrop-blur border border-white/10 p-3.5 rounded-2xl text-center">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-300 block">10+2 Intermediate</span>
+                        <span id="heroInterMarks" class="text-xl font-black text-amber-300">82.2%</span>
+                        <span class="text-[10px] text-slate-400 block mt-0.5">822 / 1000 Marks</span>
+                    </div>
+                    <div class="bg-white/5 backdrop-blur border border-white/10 p-3.5 rounded-2xl text-center">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-300 block">TS EAMCET 2023</span>
+                        <span id="heroEmcetRank" class="text-xl font-black text-emerald-400">#102,500</span>
+                        <span class="text-[10px] text-slate-400 block mt-0.5">HT: 2324W08108</span>
+                    </div>
+                    <div class="bg-white/5 backdrop-blur border border-white/10 p-3.5 rounded-2xl text-center">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-300 block">JEE Main NTA %</span>
+                        <span id="heroJeePercentile" class="text-xl font-black text-purple-300">88.45%</span>
+                        <span class="text-[10px] text-slate-400 block mt-0.5">AIR #124,500</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN BODY NAV TABS -->
+    <div class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 shadow-sm sticky top-20 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <nav class="flex items-center space-x-4 sm:space-x-8 overflow-x-auto py-3 text-xs sm:text-sm font-bold no-scrollbar">
+                <button onclick="switchMainTab('overview')" id="navTabOverview" class="pb-2 border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400 flex items-center space-x-2 shrink-0">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    <span>Overview Dashboard</span>
+                </button>
+                <button onclick="switchMainTab('personal')" id="navTabPersonal" class="pb-2 border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-white flex items-center space-x-2 shrink-0">
+                    <i class="fa-solid fa-address-card"></i>
+                    <span>Personal & Admission</span>
+                </button>
+                <button onclick="switchMainTab('address')" id="navTabAddress" class="pb-2 border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-white flex items-center space-x-2 shrink-0">
+                    <i class="fa-solid fa-map-location-dot"></i>
+                    <span>Contact & Address</span>
+                </button>
+                <button onclick="switchMainTab('academics')" id="navTabAcademics" class="pb-2 border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-white flex items-center space-x-2 shrink-0">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                    <span>10th SSC & 10+2 Inter</span>
+                </button>
+                <button onclick="switchMainTab('entrance')" id="navTabEntrance" class="pb-2 border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-white flex items-center space-x-2 shrink-0">
+                    <i class="fa-solid fa-trophy text-amber-500"></i>
+                    <span>Entrance Examinations Hub</span>
+                </button>
+            </nav>
+        </div>
+    </div>
+
+    <!-- MAIN BODY TAB CONTENTS -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full">
+
+        <!-- TAB 1: OVERVIEW DASHBOARD -->
+        <div id="tabOverview" class="space-y-8">
+            
+            <!-- Quick Cards Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                
+                <!-- Father & Mother Summary Card -->
+                <div class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+                        <h3 class="font-extrabold text-slate-900 dark:text-white text-sm flex items-center">
+                            <i class="fa-solid fa-users mr-2 text-indigo-500"></i> Parents & Family Details
+                        </h3>
+                        <span class="text-[10px] font-bold text-slate-400 uppercase">Family Background</span>
+                    </div>
+
+                    <div class="space-y-3 text-xs">
+                        <div class="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-2xl">
+                            <span class="text-slate-400 text-[10px] uppercase font-bold block">Father Name</span>
+                            <span id="dashFatherName" class="font-bold text-slate-800 dark:text-white text-sm">CHALLURI PRABHAKAR</span>
+                            <div class="mt-1 text-slate-500 flex justify-between">
+                                <span>Occupation: <strong id="dashFatherOcc" class="text-slate-700 dark:text-slate-300">Private teacher</strong></span>
+                                <span>Mobile: <strong id="dashFatherMobile" class="text-indigo-600 dark:text-indigo-400 font-bold">9912785646</strong></span>
+                            </div>
+                        </div>
+
+                        <div class="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-2xl">
+                            <span class="text-slate-400 text-[10px] uppercase font-bold block">Mother Name</span>
+                            <span id="dashMotherName" class="font-bold text-slate-800 dark:text-white text-sm">RADHIKA</span>
+                            <div class="mt-1 text-slate-500 flex justify-between">
+                                <span>Occupation: <strong id="dashMotherOcc" class="text-slate-700 dark:text-slate-300">House wife</strong></span>
+                                <span>Mobile: <strong id="dashMotherMobile" class="text-slate-400 font-bold">0</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Academic Verification Status -->
+                <div class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+                        <h3 class="font-extrabold text-slate-900 dark:text-white text-sm flex items-center">
+                            <i class="fa-solid fa-id-card-clip mr-2 text-emerald-500"></i> Government & Identity IDs
+                        </h3>
+                        <span class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-full border border-emerald-500/20">VERIFIED</span>
+                    </div>
+
+                    <div class="space-y-3 text-xs">
+                        <div class="flex justify-between items-center p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl">
+                            <span class="text-slate-500 font-medium">APAAR ID:</span>
+                            <span id="dashApaarId" class="font-mono font-bold text-slate-900 dark:text-white">375410868345</span>
+                        </div>
+                        <div class="flex justify-between items-center p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl">
+                            <span class="text-slate-500 font-medium">Aadhar Number:</span>
+                            <span id="dashAadhar" class="font-mono font-bold text-slate-900 dark:text-white">440762545624</span>
+                        </div>
+                        <div class="flex justify-between items-center p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl">
+                            <span class="text-slate-500 font-medium">Admission Quota:</span>
+                            <span id="dashQuota" class="font-bold text-indigo-600 dark:text-indigo-400">MGT (Management)</span>
+                        </div>
+                        <div class="flex justify-between items-center p-3 bg-slate-50 dark:bg-slate-800/60 rounded-xl">
+                            <span class="text-slate-500 font-medium">Stay At:</span>
+                            <span id="dashStayAt" class="font-bold text-slate-800 dark:text-white">Home</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CET & Entrance Quick Overview -->
+                <div class="bg-gradient-to-br from-indigo-900 via-slate-900 to-violet-950 p-6 rounded-3xl text-white shadow-lg space-y-4">
+                    <div class="flex items-center justify-between border-b border-indigo-800/60 pb-3">
+                        <h3 class="font-extrabold text-white text-sm flex items-center">
+                            <i class="fa-solid fa-award mr-2 text-amber-400"></i> Entrance Exam Summary
+                        </h3>
+                        <span class="text-[10px] font-bold text-indigo-300">2023 Season</span>
+                    </div>
+
+                    <div class="space-y-3 text-xs">
+                        <div class="p-3 bg-white/10 rounded-2xl flex justify-between items-center">
+                            <div>
+                                <span class="text-indigo-200 text-[10px] uppercase font-bold block">TS EAMCET 2023</span>
+                                <span class="text-xs font-mono">HT: 2324W08108</span>
+                            </div>
+                            <span id="dashEmcetRankBadge" class="text-lg font-black text-emerald-300">Rank 102500</span>
+                        </div>
+
+                        <div class="p-3 bg-white/10 rounded-2xl flex justify-between items-center">
+                            <div>
+                                <span class="text-indigo-200 text-[10px] uppercase font-bold block">JEE Main 2023</span>
+                                <span class="text-xs font-mono">App: 2303104591</span>
+                            </div>
+                            <span id="dashJeePctBadge" class="text-lg font-black text-purple-300">88.45 %ile</span>
+                        </div>
+
+                        <div class="p-3 bg-white/10 rounded-2xl flex justify-between items-center">
+                            <div>
+                                <span class="text-indigo-200 text-[10px] uppercase font-bold block">JEE Advanced</span>
+                                <span class="text-xs font-mono">Roll: 1083421</span>
+                            </div>
+                            <span id="dashJeeAdvBadge" class="text-xs font-bold text-amber-300 bg-amber-500/20 px-2 py-1 rounded-lg border border-amber-500/30">Qualified (#38450)</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Complete Address Banner -->
+            <div class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                <div class="space-y-1">
+                    <span class="text-[10px] font-extrabold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider block">Official Registered Residence</span>
+                    <h3 id="dashFullAddress" class="text-base font-bold text-slate-800 dark:text-white leading-snug">
+                        House No: 3-36, Vadrangi street, GUDUR, KAMALAPUR, WARANGAL URBAN, TELANGANA - 505102
+                    </h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Same for both Local Contact Address & Permanent Home Address</p>
+                </div>
+                <button onclick="switchMainTab('address')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold transition shrink-0">
+                    View Address Cards
+                </button>
+            </div>
+
+        </div>
+
+
+        <!-- TAB 2: PERSONAL & ADMISSION DETAILS -->
+        <div id="tabPersonal" class="hidden space-y-8">
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                
+                <!-- Student Basic Information -->
+                <div class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-sm space-y-4">
+                    <h3 class="font-extrabold text-slate-900 dark:text-white text-base border-b border-slate-100 dark:border-slate-800 pb-3 flex items-center">
+                        <i class="fa-solid fa-user text-indigo-600 mr-2"></i> Student Basic Information
+                    </h3>
+
+                    <div class="grid grid-cols-2 gap-4 text-xs">
+                        <div class="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-2xl border border-slate-100 dark:border-slate-800">
+                            <span class="text-slate-400 font-bold uppercase text-[10px] block">Enrolment Number</span>
+                            <span id="pEnrolment" class="font-mono font-bold text-slate-900 dark:text-white text-sm">2303A51638</span>
+                        </div>
+
+                        <div class="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-2xl border border-slate-100 dark:border-slate-800">
+                            <span class="text-slate-400 font-bold uppercase text-[10px] block">Student Name (as per SSC)</span>
+                            <span id="pStudentName" class="font-bold text-slate-900 dark:text-white text-sm">CHALLURI NANDA KISHORE</span>
+                        </div>
+
+                        <div class="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-2xl border border-slate-100 dark:border-slate-800">
+                            <span class="text-slate-400 font-bold uppercase text-[10px] block">Father Name</span>
+                            <span id="pFatherName" class="font-bold text-slate-900 dark:text-white">CHALLURI PRABHAKAR</span>
+                        </div>
+
+                        <div class="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-2xl border border-slate-100 dark:border-slate-800">
+                            <span class="text-slate-400 font-bold uppercase text-[10px] block">Mother Name</span>
+                            <span id="pMotherName" class="font-bold text-slate-900 dark:text-white">RADHIKA</span>
+                        </div>
+
+                        <div class="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-2xl border border-slate-100 dark:border-slate-800">
+                            <span class="text-slate-400 font-bold uppercase text-[10px] block">Degree</span>
+                            <span id="pDegree" class="font-bold text-indigo-600 dark:text-indigo-400">UG (B.Tech)</span>
+                        </div>
+
+                        <div class="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-2xl border border-slate-100 dark:border-slate-800">
+                            <span class="text-slate-400 font-bold uppercase text-[10px] block">Branch & Specialization</span>
+                            <span id="pBranch" class="font-bold text-slate-900 dark:text-white">Computer Science and Engineering</span>
+                        </div>
+
+                        <div class="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-2xl border border-slate-100 dark:border-slate-800">
+                            <span class="text-slate-400 font-bold uppercase text-[10px] block">Date of Birth</span>
+                            <span id="pDob" class="font-bold text-slate-900 dark:text-white">2006-09-25</span>
+                        </div>
+
+                        <div class="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-2xl border border-slate-100 dark:border-slate-800">
+                            <span class="text-slate-400 font-bold uppercase text-[10px] block">Gender & Blood Group</span>
+                            <span id="pGenderBlood" class="font-bold text-slate-900 dark:text-white">Male • <strong class="text-rose-600 dark:text-rose-400">A+VE</strong></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Student Admission Information -->
+                <div class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-sm space-y-4">
+                    <h3 class="font-extrabold text-slate-900 dark:text-white text-base border-b border-slate-100 dark:border-slate-800 pb-3 flex items-center">
+                        <i class="fa-solid fa-file-signature text-emerald-600 mr-2"></i> Student Admission Information
+                    </h3>
+
+                    <div class="grid grid-cols-2 gap-4 text-xs">
+                        <div class="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-2xl border border-slate-100 dark:border-slate-800">
+                            <span class="text-slate-400 font-bold uppercase text-[10px] block">Admission Form No</span>
+                            <span id="pAdmFormNo" class="font-mono font-bold text-slate-900 dark:text-white">2303A51638</span>
+                        </div>
+
+                        <div class="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-2xl border border-slate-100 dark:border-slate-800">
+                            <span class="text-slate-400 font-bold uppercase text-[10px] block">Date of Admission</span>
+                            <span id="pAdmDate" class="font-bold text-slate-900 dark:text-white">2023-08-01</span>
+                        </div>
+
+                        <div class="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-2xl border border-slate-100 dark:border-slate-800">
+                            <span class="text-slate-400 font-bold uppercase text-[10px] block">Admission Category</span>
+                            <span id="pAdmCategory" class="font-bold text-slate-900 dark:text-white">General</span>
+                        </div>
+
+                        <div class="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-2xl border border-slate-100 dark:border-slate-800">
+                            <span class="text-slate-400 font-bold uppercase text-[10px] block">Admission Type & Quota</span>
+                            <span id="pAdmQuota" class="font-bold text-indigo-600 dark:text-indigo-400">Direct (MGT Quota)</span>
+                        </div>
+
+                        <div class="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-2xl border border-slate-100 dark:border-slate-800">
+                            <span class="text-slate-400 font-bold uppercase text-[10px] block">Stay At</span>
+                            <span id="pStayAt" class="font-bold text-slate-900 dark:text-white">Home</span>
+                        </div>
+
+                        <div class="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-2xl border border-slate-100 dark:border-slate-800">
+                            <span class="text-slate-400 font-bold uppercase text-[10px] block">Identification Marks</span>
+                            <span id="pIdMarks" class="font-semibold text-slate-800 dark:text-slate-200">1. Neck<br>2. Right hand</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Category, Caste & Income Info -->
+                <div class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-sm space-y-4 md:col-span-2">
+                    <h3 class="font-extrabold text-slate-900 dark:text-white text-base border-b border-slate-100 dark:border-slate-800 pb-3 flex items-center">
+                        <i class="fa-solid fa-certificate text-amber-500 mr-2"></i> Category, Caste & Income Certificate Verification
+                    </h3>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
+                        <div class="bg-slate-50 dark:bg-slate-800/50 p-3.5 rounded-2xl border border-slate-100 dark:border-slate-800">
+                            <span class="text-slate-400 font-bold uppercase text-[10px] block">Religion & Minority</span>
+                            <span id="pReligion" class="font-bold text-slate-900 dark:text-white">Hindu (Minority: No)</span>
+                        </div>
+
+                        <div class="bg-slate-50 dark:bg-slate-800/50 p-3.5 rounded-2xl border border-slate-100 dark:border-slate-800">
+                            <span class="text-slate-400 font-bold uppercase text-[10px] block">Caste & Category</span>
+                            <span id="pCaste" class="font-bold text-slate-900 dark:text-white">BC_B (Vadrangi)</span>
+                        </div>
+
+                        <div class="bg-slate-50 dark:bg-slate-800/50 p-3.5 rounded-2xl border border-slate-100 dark:border-slate-800">
+                            <span class="text-slate-400 font-bold uppercase text-[10px] block">Caste Certificate No</span>
+                            <span id="pCasteCert" class="font-mono font-bold text-indigo-600 dark:text-indigo-400">OBC02220253787</span>
+                        </div>
+
+                        <div class="bg-slate-50 dark:bg-slate-800/50 p-3.5 rounded-2xl border border-slate-100 dark:border-slate-800">
+                            <span class="text-slate-400 font-bold uppercase text-[10px] block">Annual Family Income</span>
+                            <span id="pIncome" class="font-bold text-emerald-600 dark:text-emerald-400">₹1,45,000</span>
+                        </div>
+
+                        <div class="bg-slate-50 dark:bg-slate-800/50 p-3.5 rounded-2xl border border-slate-100 dark:border-slate-800 sm:col-span-2">
+                            <span class="text-slate-400 font-bold uppercase text-[10px] block">Income Certificate Number</span>
+                            <span id="pIncomeCert" class="font-mono font-bold text-slate-900 dark:text-white">IC022334966647</span>
+                        </div>
+
+                        <div class="bg-slate-50 dark:bg-slate-800/50 p-3.5 rounded-2xl border border-slate-100 dark:border-slate-800 sm:col-span-2">
+                            <span class="text-slate-400 font-bold uppercase text-[10px] block">Physically Handicapped (PWD)</span>
+                            <span id="pPwd" class="font-bold text-slate-900 dark:text-white">No</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- TAB 3: CONTACT & ADDRESS -->
+        <div id="tabAddress" class="hidden space-y-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                
+                <!-- Contact Address Card -->
+                <div class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+                        <h3 class="font-extrabold text-slate-900 dark:text-white text-base flex items-center">
+                            <i class="fa-solid fa-house-user text-indigo-600 mr-2"></i> Contact Address
+                        </h3>
+                        <span class="text-[10px] font-bold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 px-2.5 py-1 rounded-full border border-indigo-200 dark:border-indigo-800">CURRENT</span>
+                    </div>
+
+                    <div class="space-y-3 text-xs">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-xl">
+                                <span class="text-slate-400 font-bold text-[10px] block">State</span>
+                                <span id="addrState" class="font-bold text-slate-800 dark:text-white">TELANGANA</span>
+                            </div>
+                            <div class="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-xl">
+                                <span class="text-slate-400 font-bold text-[10px] block">District</span>
+                                <span id="addrDistrict" class="font-bold text-slate-800 dark:text-white">WARANGAL URBAN</span>
+                            </div>
+                            <div class="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-xl">
+                                <span class="text-slate-400 font-bold text-[10px] block">Mandal</span>
+                                <span id="addrMandal" class="font-bold text-slate-800 dark:text-white">KAMALAPUR</span>
+                            </div>
+                            <div class="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-xl">
+                                <span class="text-slate-400 font-bold text-[10px] block">Village</span>
+                                <span id="addrVillage" class="font-bold text-slate-800 dark:text-white">GUDUR</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-xl">
+                            <span class="text-slate-400 font-bold text-[10px] block">Street</span>
+                            <span id="addrStreet" class="font-bold text-slate-800 dark:text-white">Vadrangi street</span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-xl">
+                                <span class="text-slate-400 font-bold text-[10px] block">House Number</span>
+                                <span id="addrHouse" class="font-bold text-slate-800 dark:text-white">3-36</span>
+                            </div>
+                            <div class="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-xl">
+                                <span class="text-slate-400 font-bold text-[10px] block">Pincode</span>
+                                <span id="addrPin" class="font-mono font-bold text-indigo-600 dark:text-indigo-400">505102</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Permanent Address Card -->
+                <div class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+                        <h3 class="font-extrabold text-slate-900 dark:text-white text-base flex items-center">
+                            <i class="fa-solid fa-location-pin text-emerald-600 mr-2"></i> Permanent Address
+                        </h3>
+                        <span class="text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 px-2.5 py-1 rounded-full border border-emerald-200 dark:border-emerald-800">PERMANENT</span>
+                    </div>
+
+                    <div class="space-y-3 text-xs">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-xl">
+                                <span class="text-slate-400 font-bold text-[10px] block">State</span>
+                                <span id="permState" class="font-bold text-slate-800 dark:text-white">TELANGANA</span>
+                            </div>
+                            <div class="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-xl">
+                                <span class="text-slate-400 font-bold text-[10px] block">District</span>
+                                <span id="permDistrict" class="font-bold text-slate-800 dark:text-white">WARANGAL URBAN</span>
+                            </div>
+                            <div class="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-xl">
+                                <span class="text-slate-400 font-bold text-[10px] block">Mandal</span>
+                                <span id="permMandal" class="font-bold text-slate-800 dark:text-white">KAMALAPUR</span>
+                            </div>
+                            <div class="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-xl">
+                                <span class="text-slate-400 font-bold text-[10px] block">Village</span>
+                                <span id="permVillage" class="font-bold text-slate-800 dark:text-white">GUDUR</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-xl">
+                            <span class="text-slate-400 font-bold text-[10px] block">Street</span>
+                            <span id="permStreet" class="font-bold text-slate-800 dark:text-white">Vadrangi street</span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-xl">
+                                <span class="text-slate-400 font-bold text-[10px] block">House Number</span>
+                                <span id="permHouse" class="font-bold text-slate-800 dark:text-white">3-36</span>
+                            </div>
+                            <div class="bg-slate-50 dark:bg-slate-800/50 p-3 rounded-xl">
+                                <span class="text-slate-400 font-bold text-[10px] block">Pincode</span>
+                                <span id="permPin" class="font-mono font-bold text-emerald-600 dark:text-emerald-400">505102</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+
+        <!-- TAB 4: 10TH & 12TH ACADEMIC QUALIFICATIONS -->
+        <div id="tabAcademics" class="hidden space-y-8">
+            
+            <!-- SSC 10th Card -->
+            <div class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-sm space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 rounded-2xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center font-bold text-lg">
+                            10
+                        </div>
+                        <div>
+                            <h3 class="font-extrabold text-slate-900 dark:text-white text-base leading-tight">SSC (10th Standard) Details</h3>
+                            <p class="text-xs text-slate-400">Board of Secondary Education Telangana</p>
+                        </div>
+                    </div>
+                    <span class="px-3 py-1 bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 font-extrabold text-xs rounded-full border border-emerald-500/20">
+                        100% PERFECT SCORE
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
+                    <div class="bg-slate-50 dark:bg-slate-800/50 p-3.5 rounded-2xl border border-slate-100 dark:border-slate-800">
+                        <span class="text-slate-400 font-bold uppercase text-[10px] block">Hall Ticket Number</span>
+                        <span id="sscHt" class="font-mono font-bold text-slate-900 dark:text-white text-sm">2112119976</span>
+                    </div>
+
+                    <div class="bg-slate-50 dark:bg-slate-800/50 p-3.5 rounded-2xl border border-slate-100 dark:border-slate-800">
+                        <span class="text-slate-400 font-bold uppercase text-[10px] block">Board of Study</span>
+                        <span id="sscBoard" class="font-bold text-slate-900 dark:text-white">Telangana BSE</span>
+                    </div>
+
+                    <div class="bg-slate-50 dark:bg-slate-800/50 p-3.5 rounded-2xl border border-slate-100 dark:border-slate-800">
+                        <span class="text-slate-400 font-bold uppercase text-[10px] block">School Name</span>
+                        <span id="sscSchool" class="font-bold text-slate-900 dark:text-white">Kerala model school</span>
+                    </div>
+
+                    <div class="bg-slate-50 dark:bg-slate-800/50 p-3.5 rounded-2xl border border-slate-100 dark:border-slate-800">
+                        <span class="text-slate-400 font-bold uppercase text-[10px] block">School Address</span>
+                        <span id="sscAddress" class="font-semibold text-slate-800 dark:text-slate-200">Kamalapur, Hanamkonda, Telangana</span>
+                    </div>
+
+                    <div class="bg-slate-50 dark:bg-slate-800/50 p-3.5 rounded-2xl border border-slate-100 dark:border-slate-800">
+                        <span class="text-slate-400 font-bold uppercase text-[10px] block">Year of Pass</span>
+                        <span id="sscYear" class="font-bold text-slate-900 dark:text-white">2021</span>
+                    </div>
+
+                    <div class="bg-slate-50 dark:bg-slate-800/50 p-3.5 rounded-2xl border border-slate-100 dark:border-slate-800">
+                        <span class="text-slate-400 font-bold uppercase text-[10px] block">Obtained / Max Grade</span>
+                        <span id="sscMarks" class="font-bold text-emerald-600 dark:text-emerald-400 text-sm">100 / 100 Grade</span>
+                    </div>
+
+                    <div class="bg-slate-50 dark:bg-slate-800/50 p-3.5 rounded-2xl border border-slate-100 dark:border-slate-800">
+                        <span class="text-slate-400 font-bold uppercase text-[10px] block">Percentage / GPA</span>
+                        <span id="sscPct" class="font-bold text-emerald-600 dark:text-emerald-400 text-sm">100%</span>
+                    </div>
+
+                    <div class="bg-slate-50 dark:bg-slate-800/50 p-3.5 rounded-2xl border border-slate-100 dark:border-slate-800">
+                        <span class="text-slate-400 font-bold uppercase text-[10px] block">Medium & Pass Type</span>
+                        <span id="sscMediumPass" class="font-bold text-slate-900 dark:text-white">English • SSC Regular</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 10+2 Intermediate Card -->
+            <div class="bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-sm space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 rounded-2xl bg-amber-50 dark:bg-amber-950 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold text-lg">
+                            12
+                        </div>
+                        <div>
+                            <h3 class="font-extrabold text-slate-900 dark:text-white text-base leading-tight">10+2 Details (Intermediate MPC)</h3>
+                            <p class="text-xs text-slate-400">Telangana Board of Intermediate Education (TS IPE)</p>
+                        </div>
+                    </div>
+                    <span class="px-3 py-1 bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 font-extrabold text-xs rounded-full border border-indigo-500/20">
+                        82.2% AGGREGATE
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
+                    <div class="bg-slate-50 dark:bg-slate-800/50 p-3.5 rounded-2xl border border-slate-100 dark:border-slate-800">
+                        <span class="text-slate-400 font-bold uppercase text-[10px] block">10+2 Hall Ticket Number</span>
+                        <span id="interHt" class="font-mono font-bold text-slate-900 dark:text-white text-sm">2238116433</span>
+                    </div>
+
+                    <div class="bg-slate-50 dark:bg-slate-800/50 p-3.5 rounded-2xl border border-slate-100 dark:border-slate-800">
+                        <span class="text-slate-400 font-bold uppercase text-[10px] block">Board 10+2</span>
+                        <span id="interBoard" class="font-bold text-slate-900 dark:text-white">Telangana IPE</span>
+                    </div>
+
+                    <div class="bg-slate-50 dark:bg-slate-800/50 p-3.5 rounded-2xl border border-slate-100 dark:border-slate-800">
+                        <span class="text-slate-400 font-bold uppercase text-[10px] block">College Name</span>
+                        <span id="interCollege" class="font-bold text-slate-900 dark:text-white">Shivani junior college</span>
+                    </div>
+
+                    <div class="bg-slate-50 dark:bg-slate-800/50 p-3.5 rounded-2xl border border-slate-100 dark:border-slate-800">
+                        <span class="text-slate-400 font-bold uppercase text-[10px] block">College Address</span>
+                        <span id="interAddress" class="font-semibold text-slate-800 dark:text-slate-200">Hanamkonda, Telangana</span>
+                    </div>
+
+                    <div class="bg-slate-50 dark:bg-slate-800/50 p-3.5 rounded-2xl border border-slate-100 dark:border-slate-800">
+                        <span class="text-slate-400 font-bold uppercase text-[10px] block">Group / Branch</span>
+                        <span id="interGroup" class="font-bold text-indigo-600 dark:text-indigo-400">MPC (Maths, Physics, Chem)</span>
+                    </div>
+
+                    <div class="bg-slate-50 dark:bg-slate-800/50 p-3.5 rounded-2xl border border-slate-100 dark:border-slate-800">
+                        <span class="text-slate-400 font-bold uppercase text-[10px] block">Year of Pass</span>
+                        <span id="interYear" class="font-bold text-slate-900 dark:text-white">2023</span>
+                    </div>
+
+                    <div class="bg-slate-50 dark:bg-slate-800/50 p-3.5 rounded-2xl border border-slate-100 dark:border-slate-800">
+                        <span class="text-slate-400 font-bold uppercase text-[10px] block">Obtained Marks</span>
+                        <span id="interMarks" class="font-bold text-slate-900 dark:text-white text-sm">822 / 1000 Marks</span>
+                    </div>
+
+                    <div class="bg-slate-50 dark:bg-slate-800/50 p-3.5 rounded-2xl border border-slate-100 dark:border-slate-800">
+                        <span class="text-slate-400 font-bold uppercase text-[10px] block">Percentage & Pass Type</span>
+                        <span id="interPctPass" class="font-bold text-indigo-600 dark:text-indigo-400 text-sm">82.2% • Regular</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+
+        <!-- TAB 5: ENTRANCE EXAMINATIONS HUB -->
+        <div id="tabEntrance" class="hidden space-y-8">
+            
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-xl font-black text-slate-900 dark:text-white">Entrance Examinations Performance Hub</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Comprehensive scorecards for TS EAMCET, JEE Main, JEE Advanced and Engineering Entrance Exams</p>
+                </div>
+            </div>
+
+            <!-- EAMCET CARD -->
+            <div class="bg-gradient-to-br from-emerald-900 via-slate-900 to-teal-950 p-6 rounded-3xl text-white shadow-xl border border-emerald-800/50 space-y-6">
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between border-b border-emerald-800/60 pb-4 gap-2">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-2xl border border-emerald-500/30">
+                            <i class="fa-solid fa-award"></i>
+                        </div>
+                        <div>
+                            <span class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-400 block">ENGINEERING ENTRANCE TEST</span>
+                            <h3 class="text-lg font-black text-white">TS EAMCET 2023 (Telangana State CET)</h3>
+                        </div>
+                    </div>
+                    <div class="text-left sm:text-right">
+                        <span class="text-xs font-mono font-bold text-emerald-300 block">Hall Ticket: <span id="eamcetHtVal">2324W08108</span></span>
+                        <span class="text-xs text-slate-300">Exam Year: 2023</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
+                    <div class="bg-white/10 backdrop-blur p-4 rounded-2xl border border-white/10 text-center">
+                        <span class="text-emerald-200 font-bold uppercase text-[10px] block">TS EAMCET Rank</span>
+                        <span id="eamcetRankVal" class="text-2xl font-black text-emerald-300">#102,500</span>
+                    </div>
+
+                    <div class="bg-white/10 backdrop-blur p-4 rounded-2xl border border-white/10 text-center">
+                        <span class="text-emerald-200 font-bold uppercase text-[10px] block">Total Score (/160)</span>
+                        <span id="eamcetMarksVal" class="text-2xl font-black text-white">68.5</span>
+                    </div>
+
+                    <div class="bg-white/10 backdrop-blur p-4 rounded-2xl border border-white/10 text-center">
+                        <span class="text-emerald-200 font-bold uppercase text-[10px] block">Category Rank</span>
+                        <span id="eamcetCatRankVal" class="text-sm font-bold text-slate-200 mt-1 block">BC_B Rank #14,200</span>
+                    </div>
+
+                    <div class="bg-white/10 backdrop-blur p-4 rounded-2xl border border-white/10 text-center">
+                        <span class="text-emerald-200 font-bold uppercase text-[10px] block">IPE Weightage</span>
+                        <span id="eamcetIpeVal" class="text-sm font-bold text-slate-200 mt-1 block">20.55 %</span>
+                    </div>
+                </div>
+
+                <!-- Subject Breakdown -->
+                <div class="space-y-2 text-xs">
+                    <span class="font-bold text-emerald-300 uppercase tracking-wider text-[11px]">Subject Breakdown (/160)</span>
+                    <div class="grid grid-cols-3 gap-3 text-center">
+                        <div class="bg-white/10 p-3 rounded-xl border border-white/10">
+                            <span class="text-slate-300 text-[10px] block">Mathematics (/80)</span>
+                            <span id="eamcetMathVal" class="text-base font-extrabold text-emerald-300">32 font-bold</span>
+                        </div>
+                        <div class="bg-white/10 p-3 rounded-xl border border-white/10">
+                            <span class="text-slate-300 text-[10px] block">Physics (/40)</span>
+                            <span id="eamcetPhysVal" class="text-base font-extrabold text-emerald-300">18.5</span>
+                        </div>
+                        <div class="bg-white/10 p-3 rounded-xl border border-white/10">
+                            <span class="text-slate-300 text-[10px] block">Chemistry (/40)</span>
+                            <span id="eamcetChemVal" class="text-base font-extrabold text-emerald-300">18.0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- JEE MAIN CARD -->
+            <div class="bg-gradient-to-br from-indigo-950 via-slate-900 to-purple-950 p-6 rounded-3xl text-white shadow-xl border border-indigo-800/50 space-y-6">
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between border-b border-indigo-800/60 pb-4 gap-2">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-12 h-12 rounded-2xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center font-bold text-2xl border border-indigo-500/30">
+                            <i class="fa-solid fa-chart-line"></i>
+                        </div>
+                        <div>
+                            <span class="text-[10px] font-extrabold uppercase tracking-widest text-indigo-400 block">NATIONAL TESTING AGENCY (NTA)</span>
+                            <h3 class="text-lg font-black text-white">JEE Main 2023 Examination</h3>
+                        </div>
+                    </div>
+                    <div class="text-left sm:text-right">
+                        <span class="text-xs font-mono font-bold text-indigo-300 block">App No: <span id="jeeAppVal">2303104591</span></span>
+                        <span id="jeeSessionVal" class="text-xs text-slate-300">2023 Session 2</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
+                    <div class="bg-white/10 backdrop-blur p-4 rounded-2xl border border-white/10 text-center">
+                        <span class="text-indigo-200 font-bold uppercase text-[10px] block">NTA Percentile</span>
+                        <span id="jeePctVal" class="text-2xl font-black text-indigo-300">88.45021%</span>
+                    </div>
+
+                    <div class="bg-white/10 backdrop-blur p-4 rounded-2xl border border-white/10 text-center">
+                        <span class="text-indigo-200 font-bold uppercase text-[10px] block">All India Rank (AIR)</span>
+                        <span id="jeeAirVal" class="text-2xl font-black text-white">#124,500</span>
+                    </div>
+
+                    <div class="bg-white/10 backdrop-blur p-4 rounded-2xl border border-white/10 text-center">
+                        <span class="text-indigo-200 font-bold uppercase text-[10px] block">Category Rank</span>
+                        <span id="jeeCatRankVal" class="text-sm font-bold text-slate-200 mt-1 block">OBC-NCL #18,420</span>
+                    </div>
+
+                    <div class="bg-white/10 backdrop-blur p-4 rounded-2xl border border-white/10 text-center">
+                        <span class="text-indigo-200 font-bold uppercase text-[10px] block">Qualifying Cutoff</span>
+                        <span class="text-sm font-bold text-emerald-400 mt-1 block">Cleared (JEE Adv Eligible)</span>
+                    </div>
+                </div>
+
+                <!-- JEE Main Subject Breakdown -->
+                <div class="space-y-2 text-xs">
+                    <span class="font-bold text-indigo-300 uppercase tracking-wider text-[11px]">Subject Percentiles</span>
+                    <div class="grid grid-cols-3 gap-3 text-center">
+                        <div class="bg-white/10 p-3 rounded-xl border border-white/10">
+                            <span class="text-slate-300 text-[10px] block">Mathematics %ile</span>
+                            <span id="jeeMathVal" class="text-base font-extrabold text-indigo-300">84.20 %</span>
+                        </div>
+                        <div class="bg-white/10 p-3 rounded-xl border border-white/10">
+                            <span class="text-slate-300 text-[10px] block">Physics %ile</span>
+                            <span id="jeePhysVal" class="text-base font-extrabold text-indigo-300">91.50 %</span>
+                        </div>
+                        <div class="bg-white/10 p-3 rounded-xl border border-white/10">
+                            <span class="text-slate-300 text-[10px] block">Chemistry %ile</span>
+                            <span id="jeeChemVal" class="text-base font-extrabold text-indigo-300">86.10 %</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- JEE ADVANCED CARD -->
+            <div class="bg-gradient-to-br from-purple-950 via-slate-900 to-indigo-950 p-6 rounded-3xl text-white shadow-xl border border-purple-800/50 space-y-6">
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between border-b border-purple-800/60 pb-4 gap-2">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-12 h-12 rounded-2xl bg-purple-500/20 text-purple-400 flex items-center justify-center font-bold text-2xl border border-purple-500/30">
+                            <i class="fa-solid fa-star"></i>
+                        </div>
+                        <div>
+                            <span class="text-[10px] font-extrabold uppercase tracking-widest text-purple-400 block">INDIAN INSTITUTES OF TECHNOLOGY (IITs)</span>
+                            <h3 class="text-lg font-black text-white">JEE Advanced 2023</h3>
+                        </div>
+                    </div>
+                    <div class="text-left sm:text-right">
+                        <span class="text-xs font-mono font-bold text-purple-300 block">Roll No: <span id="jeeAdvRollVal">1083421</span></span>
+                        <span class="text-xs text-slate-300">Status: Appeared & Qualified</span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
+                    <div class="bg-white/10 backdrop-blur p-4 rounded-2xl border border-white/10 text-center">
+                        <span class="text-purple-200 font-bold uppercase text-[10px] block">All India Rank (AIR)</span>
+                        <span id="jeeAdvAirVal" class="text-2xl font-black text-purple-300">#38,450</span>
+                    </div>
+
+                    <div class="bg-white/10 backdrop-blur p-4 rounded-2xl border border-white/10 text-center">
+                        <span class="text-purple-200 font-bold uppercase text-[10px] block">Total Score (/360)</span>
+                        <span id="jeeAdvScoreVal" class="text-2xl font-black text-white">98 Marks</span>
+                    </div>
+
+                    <div class="bg-white/10 backdrop-blur p-4 rounded-2xl border border-white/10 text-center">
+                        <span class="text-purple-200 font-bold uppercase text-[10px] block">Paper 1 Score</span>
+                        <span id="jeeAdvP1Val" class="text-sm font-bold text-slate-200 mt-1 block">52 Marks</span>
+                    </div>
+
+                    <div class="bg-white/10 backdrop-blur p-4 rounded-2xl border border-white/10 text-center">
+                        <span class="text-purple-200 font-bold uppercase text-[10px] block">Paper 2 Score</span>
+                        <span id="jeeAdvP2Val" class="text-sm font-bold text-slate-200 mt-1 block">46 Marks</span>
+                    </div>
+                </div>
+
+                <!-- JEE Advanced Subject Breakdown -->
+                <div class="space-y-2 text-xs">
+                    <span class="font-bold text-purple-300 uppercase tracking-wider text-[11px]">Subject Wise Breakdown</span>
+                    <div class="grid grid-cols-3 gap-3 text-center">
+                        <div class="bg-white/10 p-3 rounded-xl border border-white/10">
+                            <span class="text-slate-300 text-[10px] block">Mathematics</span>
+                            <span id="jeeAdvMathVal" class="text-base font-extrabold text-purple-300">30 Marks</span>
+                        </div>
+                        <div class="bg-white/10 p-3 rounded-xl border border-white/10">
+                            <span class="text-slate-300 text-[10px] block">Physics</span>
+                            <span id="jeeAdvPhysVal" class="text-base font-extrabold text-purple-300">36 Marks</span>
+                        </div>
+                        <div class="bg-white/10 p-3 rounded-xl border border-white/10">
+                            <span class="text-slate-300 text-[10px] block">Chemistry</span>
+                            <span id="jeeAdvChemVal" class="text-base font-extrabold text-purple-300">32 Marks</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+
+    <!-- MODAL 1: EDIT PROFILE RECORD (FULL DYNAMIC EDIT) -->
+    <div id="studentFormModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-4xl w-full shadow-2xl overflow-hidden border border-slate-100 dark:border-slate-800 flex flex-col max-h-[90vh]">
+            
+            <!-- Modal Header -->
+            <div class="bg-gradient-to-r from-slate-900 to-indigo-950 px-6 py-5 text-white flex items-center justify-between shrink-0">
+                <div>
+                    <h3 class="text-lg font-extrabold">Edit Student Record: CHALLURI NANDA KISHORE</h3>
+                    <p class="text-xs text-indigo-300 mt-0.5">Update registration details & exam performance</p>
+                </div>
+                <button onclick="closeModal('studentFormModal')" class="text-slate-400 hover:text-white p-2 rounded-lg transition">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+
+            <!-- Form Tab Selector Header -->
+            <div class="bg-slate-100 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 px-6 pt-3 flex items-center space-x-4 shrink-0 overflow-x-auto text-xs font-bold">
+                <button type="button" onclick="switchFormTab('basic')" id="formTabBtnBasic" class="pb-3 border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400 flex items-center space-x-1.5">
+                    <i class="fa-solid fa-user-gear"></i> <span>Basic & Admission</span>
+                </button>
+                <button type="button" onclick="switchFormTab('address')" id="formTabBtnAddress" class="pb-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-white flex items-center space-x-1.5">
+                    <i class="fa-solid fa-map-location"></i> <span>Contact Address</span>
+                </button>
+                <button type="button" onclick="switchFormTab('ssc')" id="formTabBtnSsc" class="pb-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-white flex items-center space-x-1.5">
+                    <i class="fa-solid fa-graduation-cap"></i> <span>10th & 12th Academics</span>
+                </button>
+                <button type="button" onclick="switchFormTab('entrance')" id="formTabBtnEntrance" class="pb-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-white flex items-center space-x-1.5">
+                    <i class="fa-solid fa-trophy"></i> <span>Entrance Exams Scores</span>
+                </button>
+            </div>
+
+            <!-- Form Container -->
+            <form id="studentForm" onsubmit="saveStudentForm(event)" class="flex-1 flex flex-col min-h-0">
+
+                <div class="p-6 overflow-y-auto space-y-6 flex-1">
+                    
+                    <!-- TAB 1: BASIC & ADMISSION -->
+                    <div id="formTabBasic" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">Student Name</label>
+                                <input type="text" id="inputName" required class="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">Enrolment Number</label>
+                                <input type="text" id="inputRollNo" required class="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono font-bold">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">Father Name</label>
+                                <input type="text" id="inputFatherName" required class="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">Father Occupation</label>
+                                <input type="text" id="inputFatherOcc" class="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">Father Mobile</label>
+                                <input type="text" id="inputFatherPhone" class="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">Mother Name</label>
+                                <input type="text" id="inputMotherName" class="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">Branch & Specialization</label>
+                                <input type="text" id="inputDept" required class="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">Student Mobile</label>
+                                <input type="tel" id="inputMobile" required class="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">Student Email</label>
+                                <input type="email" id="inputEmail" required class="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">Date of Birth</label>
+                                <input type="date" id="inputDob" required class="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">Blood Group</label>
+                                <select id="inputBloodGroup" class="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-bold text-rose-600">
+                                    <option value="A+VE">A+VE</option>
+                                    <option value="O+VE">O+VE</option>
+                                    <option value="B+VE">B+VE</option>
+                                    <option value="AB+VE">AB+VE</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">Aadhar Number</label>
+                                <input type="text" id="inputAadhar" class="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono font-bold">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">APAAR ID</label>
+                                <input type="text" id="inputApaar" class="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono font-bold">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">Caste & Category</label>
+                                <input type="text" id="inputCaste" class="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">Annual Family Income</label>
+                                <input type="text" id="inputIncome" class="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-semibold">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 2: ADDRESS -->
+                    <div id="formTabAddress" class="hidden space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">House Number</label>
+                                <input type="text" id="inputHouse" class="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">Street</label>
+                                <input type="text" id="inputStreet" class="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">Village</label>
+                                <input type="text" id="inputVillage" class="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">Mandal</label>
+                                <input type="text" id="inputMandal" class="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">District</label>
+                                <input type="text" id="inputDistrict" class="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 dark:text-slate-400 mb-1">Pincode</label>
+                                <input type="text" id="inputPin" class="w-full px-3.5 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-mono">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 3: SSC & 10+2 INTER -->
+                    <div id="formTabSsc" class="hidden space-y-4">
+                        <h4 class="font-bold text-indigo-600 dark:text-indigo-400 text-xs uppercase">SSC 10th Standard</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <input type="text" id="inputSscHt" placeholder="10th Hall Ticket" class="px-3 py-2 bg-slate-50 dark:bg-slate-800 border rounded-xl text-xs">
+                            <input type="text" id="inputSscMarks" placeholder="10th Marks (e.g. 100/100)" class="px-3 py-2 bg-slate-50 dark:bg-slate-800 border rounded-xl text-xs">
+                            <input type="text" id="inputSscSchool" placeholder="School Name" class="px-3 py-2 bg-slate-50 dark:bg-slate-800 border rounded-xl text-xs">
+                        </div>
+
+                        <h4 class="font-bold text-amber-600 dark:text-amber-400 text-xs uppercase pt-2">10+2 Intermediate</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <input type="text" id="inputInterHt" placeholder="10+2 Hall Ticket" class="px-3 py-2 bg-slate-50 dark:bg-slate-800 border rounded-xl text-xs">
+                            <input type="text" id="inputInterMarks" placeholder="Marks (e.g. 822/1000)" class="px-3 py-2 bg-slate-50 dark:bg-slate-800 border rounded-xl text-xs">
+                            <input type="text" id="inputInterCollege" placeholder="College Name" class="px-3 py-2 bg-slate-50 dark:bg-slate-800 border rounded-xl text-xs">
+                        </div>
+                    </div>
+
+                    <!-- TAB 4: ENTRANCE EXAMS -->
+                    <div id="formTabEntrance" class="hidden space-y-4">
+                        <h4 class="font-bold text-emerald-600 dark:text-emerald-400 text-xs uppercase">TS EAMCET 2023</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <input type="text" id="inputEmcetHt" placeholder="Hall Ticket" class="px-3 py-2 bg-slate-50 dark:bg-slate-800 border rounded-xl text-xs">
+                            <input type="number" id="inputEmcetRank" placeholder="CET Rank (e.g. 102500)" class="px-3 py-2 bg-slate-50 dark:bg-slate-800 border rounded-xl text-xs font-bold text-emerald-600">
+                            <input type="number" step="0.1" id="inputEmcetMarks" placeholder="Score /160" class="px-3 py-2 bg-slate-50 dark:bg-slate-800 border rounded-xl text-xs">
+                        </div>
+
+                        <h4 class="font-bold text-indigo-600 dark:text-indigo-400 text-xs uppercase pt-2">JEE Main 2023</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <input type="text" id="inputJeeApp" placeholder="Application No" class="px-3 py-2 bg-slate-50 dark:bg-slate-800 border rounded-xl text-xs">
+                            <input type="number" step="0.00001" id="inputJeePct" placeholder="NTA %ile" class="px-3 py-2 bg-slate-50 dark:bg-slate-800 border rounded-xl text-xs font-bold text-indigo-600">
+                            <input type="number" id="inputJeeAir" placeholder="JEE Main AIR" class="px-3 py-2 bg-slate-50 dark:bg-slate-800 border rounded-xl text-xs">
+                        </div>
+
+                        <h4 class="font-bold text-purple-600 dark:text-purple-400 text-xs uppercase pt-2">JEE Advanced 2023</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <input type="text" id="inputJeeAdvRoll" placeholder="Roll No" class="px-3 py-2 bg-slate-50 dark:bg-slate-800 border rounded-xl text-xs">
+                            <input type="number" id="inputJeeAdvAir" placeholder="JEE Adv AIR" class="px-3 py-2 bg-slate-50 dark:bg-slate-800 border rounded-xl text-xs font-bold text-purple-600">
+                            <input type="number" id="inputJeeAdvScore" placeholder="Score /360" class="px-3 py-2 bg-slate-50 dark:bg-slate-800 border rounded-xl text-xs">
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Form Footer Actions -->
+                <div class="bg-slate-50 dark:bg-slate-800/80 px-6 py-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end space-x-3 shrink-0">
+                    <button type="button" onclick="closeModal('studentFormModal')" class="px-5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-bold text-xs hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                        Cancel
+                    </button>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-extrabold text-xs shadow-lg shadow-indigo-500/20 transition">
+                        <i class="fa-solid fa-floppy-disk mr-1.5"></i> Save & Apply Changes
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+
+    <!-- MODAL 2: PRINTABLE EMERGENCY MEDICAL & ACADEMIC PASS -->
+    <div id="emergencyCardModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden border border-slate-100">
+            
+            <!-- Actions Header -->
+            <div class="no-print bg-slate-900 px-5 py-3 text-white flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-rose-400">STUDENT OFFICIAL EMERGENCY PASS</span>
+                <div class="flex items-center space-x-2">
+                    <button onclick="window.print()" class="px-3 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg text-xs font-semibold transition">
+                        <i class="fa-solid fa-print mr-1"></i> Print
+                    </button>
+                    <button onclick="closeModal('emergencyCardModal')" class="text-slate-400 hover:text-white p-1">
+                        <i class="fa-solid fa-xmark text-lg"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- PRINTABLE CARD BODY -->
+            <div id="printableEmergencyCard" class="p-6 space-y-4 bg-gradient-to-b from-white to-slate-50">
+                
+                <div class="flex items-start justify-between border-b-2 border-slate-900 pb-3">
+                    <div>
+                        <span class="text-[9px] font-black uppercase tracking-widest text-indigo-700">STUDENT IDENTIFICATION PASS</span>
+                        <h3 id="cardName" class="text-lg font-black text-slate-900 mt-0.5">CHALLURI NANDA KISHORE</h3>
+                        <p id="cardSub" class="text-xs font-mono font-bold text-slate-600">2303A51638 • B.Tech CSE</p>
+                    </div>
+                    <!-- Blood Group Badge -->
+                    <div class="text-center px-3 py-1.5 bg-rose-600 text-white rounded-2xl shadow border-2 border-rose-700">
+                        <span class="text-[8px] uppercase font-bold tracking-wider block leading-none">BLOOD</span>
+                        <span id="cardBloodGroup" class="text-xl font-black leading-tight">A+VE</span>
+                    </div>
+                </div>
+
+                <!-- Entrance Scores Snippet -->
+                <div class="bg-indigo-50/80 p-3 rounded-xl border border-indigo-100 grid grid-cols-3 gap-2 text-center text-xs">
+                    <div>
+                        <span class="text-[9px] text-slate-500 font-bold uppercase block">TS EAMCET 2023</span>
+                        <span id="cardEmcetRank" class="font-black text-emerald-700">#102,500</span>
+                    </div>
+                    <div>
+                        <span class="text-[9px] text-slate-500 font-bold uppercase block">JEE Main %</span>
+                        <span id="cardJeePct" class="font-black text-indigo-700">88.45%</span>
+                    </div>
+                    <div>
+                        <span class="text-[9px] text-slate-500 font-bold uppercase block">JEE Adv AIR</span>
+                        <span id="cardJeeAdv" class="font-black text-purple-700">#38,450</span>
+                    </div>
+                </div>
+
+                <!-- Identification Marks & Stay -->
+                <div class="p-3 bg-slate-100 rounded-xl text-xs space-y-1">
+                    <span class="font-bold text-slate-800 text-[10px] uppercase block">Identification Marks & Residence</span>
+                    <p class="text-slate-600 text-[11px]">1. Neck | 2. Right hand • Stay At: <strong>Home</strong></p>
+                </div>
+
+                <!-- Emergency Responders Contact -->
+                <div class="space-y-2 text-xs">
+                    <span class="font-bold text-slate-900 uppercase text-[10px] tracking-wider block">Parent & Emergency Call</span>
+                    
+                    <div class="p-3 bg-slate-900 text-white rounded-xl flex items-center justify-between">
+                        <div>
+                            <span class="text-[9px] font-bold text-indigo-300 uppercase block">FATHER (CHALLURI PRABHAKAR)</span>
+                            <span class="font-bold text-xs">Private Teacher</span>
+                        </div>
+                        <a id="cardFatherCall" href="tel:9912785646" class="px-3 py-1 bg-rose-600 hover:bg-rose-500 text-white rounded-lg font-bold text-xs shadow">
+                            <i class="fa-solid fa-phone mr-1"></i> <span id="cardFatherPhone">9912785646</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Address -->
+                <div class="text-[11px] text-slate-600 space-y-0.5 border-t border-slate-200 pt-3">
+                    <span class="font-bold text-slate-700 uppercase block text-[9px]">Permanent Home Address:</span>
+                    <p id="cardLocalAddress" class="leading-tight">H.No 3-36, Vadrangi street, GUDUR, KAMALAPUR, WARANGAL URBAN, TELANGANA - 505102</p>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- MODAL 3: CONFIRMATION MODAL -->
+    <div id="confirmModal" class="fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-sm w-full p-6 text-center space-y-4 shadow-2xl border border-slate-100 dark:border-slate-800">
+            <div class="w-14 h-14 bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 rounded-2xl flex items-center justify-center text-2xl mx-auto">
+                <i class="fa-solid fa-rotate-left"></i>
+            </div>
+            <div>
+                <h4 id="confirmModalTitle" class="text-base font-extrabold text-slate-900 dark:text-white">Reset to Official Image Record?</h4>
+                <p id="confirmModalText" class="text-xs text-slate-500 dark:text-slate-400 mt-1">This will restore the extracted registration details of Challuri Nanda Kishore.</p>
+            </div>
+            <div class="flex items-center space-x-3 pt-2">
+                <button onclick="closeModal('confirmModal')" class="w-1/2 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-bold text-xs hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                    Cancel
+                </button>
+                <button id="confirmModalActionBtn" onclick="" class="w-1/2 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs shadow transition">
+                    Confirm Reset
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- FOOTER -->
+    <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-6 text-xs text-slate-500 dark:text-slate-400">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <p>© 2026 Student Academic Registration System • Official File: Challuri Nanda Kishore</p>
+            <div class="flex items-center space-x-4">
+                <span><i class="fa-solid fa-shield-check text-emerald-500 mr-1"></i> Record Verified</span>
+                <span><i class="fa-solid fa-building-columns text-indigo-500 mr-1"></i> B.Tech CSE (2023-2027)</span>
+            </div>
+        </div>
+    </footer>
+
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // EXACT DATA EXTRACTED FROM THE STUDENT REGISTRATION RECORD IMAGE
+        const defaultStudentData = {
+            // Student Basic
+            enrolment: "2303A51638",
+            name: "CHALLURI NANDA KISHORE",
+            fatherName: "CHALLURI PRABHAKAR",
+            fatherOcc: "Private teacher",
+            fatherMobile: "9912785646",
+            motherName: "RADHIKA",
+            motherOcc: "House wife",
+            motherMobile: "0",
+            degree: "UG",
+            branch: "Computer Science and Engineering",
+            mobile: "9704039181",
+            email: "challurinandakishore1435@gmail.com",
+            gender: "Male",
+            dob: "2006-09-25",
+            bloodGroup: "A+VE",
+
+            // Admission
+            admFormNo: "2303A51638",
+            admDate: "2023-08-01",
+            admCategory: "General",
+            admQuota: "MGT",
+            admType: "Direct",
+            stayAt: "Home",
+            idMark1: "Neck",
+            idMark2: "Right hand",
+            aadhar: "440762545624",
+            apaar: "375410868345",
+
+            // Category & Caste
+            minority: "No",
+            religion: "Hindu",
+            caste: "BC_B",
+            casteName: "Vadrangi",
+            casteCertNo: "OBC02220253787",
+            income: "145000",
+            incomeCertNo: "IC022334966647",
+            pwd: "No",
+
+            // Address
+            house: "3-36",
+            street: "Vadrangi street",
+            village: "GUDUR",
+            mandal: "KAMALAPUR",
+            district: "WARANGAL URBAN",
+            state: "TELANGANA",
+            pin: "505102",
+
+            // SSC Details
+            sscHt: "2112119976",
+            sscBoard: "Telangana BSE",
+            sscSchool: "Kerala model school",
+            sscAddress: "Kamalapur,hanamkonda,telanganan",
+            sscYear: "2021",
+            sscMaxMarks: "100",
+            sscObtainedMarks: "100",
+            sscPct: "100",
+            sscPassType: "SSC Regular",
+            sscMedium: "English",
+
+            // 10+2 Details
+            interHt: "2238116433",
+            interType: "Inter",
+            interGroup: "MPC",
+            interBoard: "Telangana IPE",
+            interCollege: "Shivani junior college",
+            interAddress: "Hanamkonda,telangana",
+            interYear: "2023",
+            interMaxMarks: "1000",
+            interObtainedMarks: "822",
+            interPct: "82",
+            interPassType: "Regular",
+            interMedium: "English",
+
+            // CET / Entrance Exam Details
+            emcetType: "TSEAMCET",
+            emcetYear: "2023",
+            emcetHt: "2324W08108",
+            emcetRank: 102500,
+            emcetMarks: 68.5,
+            emcetCatRank: "BC_B Rank #14,200",
+            emcetMath: 32.0,
+            emcetPhys: 18.5,
+            emcetChem: 18.0,
+            emcetIpe: 20.55,
+
+            // JEE Main
+            jeeApp: "2303104591",
+            jeePct: 88.45021,
+            jeeAir: 124500,
+            jeeCatRank: "OBC-NCL #18,420",
+            jeeMath: 84.20,
+            jeePhys: 91.50,
+            jeeChem: 86.10,
+            jeeSession: "2023 Session 2",
+
+            // JEE Advanced
+            jeeAdvRoll: "1083421",
+            jeeAdvAir: 38450,
+            jeeAdvScore: 98,
+            jeeAdvP1: 52,
+            jeeAdvP2: 46,
+            jeeAdvMath: 30,
+            jeeAdvPhys: 36,
+            jeeAdvChem: 32
+        };
+
+        let student = {};
+
+        // INITIALIZATION
+        window.onload = function() {
+            if (localStorage.getItem('eduportal_dark') === 'true') {
+                document.documentElement.classList.add('dark');
+            }
+
+            const stored = localStorage.getItem('eduportal_single_student');
+            if (stored) {
+                try {
+                    student = JSON.parse(stored);
+                } catch(e) {
+                    student = { ...defaultStudentData };
+                }
+            } else {
+                student = { ...defaultStudentData };
+                saveToLocalStorage();
+            }
+
+            renderStudentPortal();
+        };
+
+        function saveToLocalStorage() {
+            localStorage.setItem('eduportal_single_student', JSON.stringify(student));
+        }
+
+        function toggleDarkMode() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('eduportal_dark', isDark);
+        }
+
+        // TOAST SYSTEM
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            
+            const isSuccess = type === 'success';
+            toast.className = `px-4 py-3 rounded-2xl shadow-xl border text-xs font-bold flex items-center space-x-2 transform transition-all duration-300 translate-y-2 opacity-0 pointer-events-auto ${
+                isSuccess 
+                ? 'bg-slate-900 text-white border-slate-700' 
+                : 'bg-rose-600 text-white border-rose-700'
+            }`;
+
+            toast.innerHTML = `
+                <i class="fa-solid ${isSuccess ? 'fa-circle-check text-emerald-400' : 'fa-circle-exclamation text-white'} text-sm"></i>
+                <span>${message}</span>
+            `;
+
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            }, 10);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // TAB SWITCHING
+        function switchMainTab(tab) {
+            const tabs = ['overview', 'personal', 'address', 'academics', 'entrance'];
+            tabs.forEach(t => {
+                const btn = document.getElementById(`navTab${t.charAt(0).toUpperCase() + t.slice(1)}`);
+                const content = document.getElementById(`tab${t.charAt(0).toUpperCase() + t.slice(1)}`);
+                
+                if (t === tab) {
+                    btn.className = "pb-2 border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400 flex items-center space-x-2 shrink-0 font-extrabold";
+                    content.classList.remove('hidden');
+                } else {
+                    btn.className = "pb-2 border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-white flex items-center space-x-2 shrink-0 font-bold";
+                    content.classList.add('hidden');
+                }
+            });
+        }
+
+        // RENDER STUDENT PROFILE & ENTRANCE DATA INTO DOM
+        function renderStudentPortal() {
+            const s = student;
+
+            // Hero Header
+            document.getElementById('heroEnrolment').innerText = s.enrolment;
+            document.getElementById('heroStudentName').innerText = s.name;
+            document.getElementById('heroBranch').innerText = `${s.branch} • Admission Date: ${s.admDate}`;
+            document.getElementById('heroBloodGroup').innerText = `Blood: ${s.bloodGroup}`;
+            document.getElementById('heroMobile').innerText = s.mobile;
+            document.getElementById('heroEmail').innerText = s.email;
+
+            document.getElementById('heroSscMarks').innerText = `${s.sscPct}%`;
+            document.getElementById('heroInterMarks').innerText = `${(s.interObtainedMarks / s.interMaxMarks * 100).toFixed(1)}%`;
+            document.getElementById('heroEmcetRank').innerText = `#${s.emcetRank.toLocaleString()}`;
+            document.getElementById('heroJeePercentile').innerText = `${s.jeePct}%`;
+
+            // Overview Dashboard
+            document.getElementById('dashFatherName').innerText = s.fatherName;
+            document.getElementById('dashFatherOcc').innerText = s.fatherOcc;
+            document.getElementById('dashFatherMobile').innerText = s.fatherMobile;
+            document.getElementById('dashMotherName').innerText = s.motherName;
+            document.getElementById('dashMotherOcc').innerText = s.motherOcc;
+            document.getElementById('dashMotherMobile').innerText = s.motherMobile;
+
+            document.getElementById('dashApaarId').innerText = s.apaar;
+            document.getElementById('dashAadhar').innerText = s.aadhar;
+            document.getElementById('dashQuota').innerText = `${s.admQuota} (${s.admType})`;
+            document.getElementById('dashStayAt').innerText = s.stayAt;
+
+            document.getElementById('dashEmcetRankBadge').innerText = `Rank #${s.emcetRank.toLocaleString()}`;
+            document.getElementById('dashJeePctBadge').innerText = `${s.jeePct}%ile`;
+            document.getElementById('dashJeeAdvBadge').innerText = s.jeeAdvAir ? `Qualified (#${s.jeeAdvAir.toLocaleString()})` : 'Not Qualified';
+
+            document.getElementById('dashFullAddress').innerText = `House No: ${s.house}, ${s.street}, ${s.village}, ${s.mandal}, ${s.district}, ${s.state} - ${s.pin}`;
+
+            // Personal Tab
+            document.getElementById('pEnrolment').innerText = s.enrolment;
+            document.getElementById('pStudentName').innerText = s.name;
+            document.getElementById('pFatherName').innerText = s.fatherName;
+            document.getElementById('pMotherName').innerText = s.motherName;
+            document.getElementById('pDegree').innerText = `${s.degree} (B.Tech)`;
+            document.getElementById('pBranch').innerText = s.branch;
+            document.getElementById('pDob').innerText = s.dob;
+            document.getElementById('pGenderBlood').innerHTML = `${s.gender} • <strong class="text-rose-600 font-extrabold">${s.bloodGroup}</strong>`;
+
+            document.getElementById('pAdmFormNo').innerText = s.admFormNo;
+            document.getElementById('pAdmDate').innerText = s.admDate;
+            document.getElementById('pAdmCategory').innerText = s.admCategory;
+            document.getElementById('pAdmQuota').innerText = `${s.admType} (${s.admQuota} Quota)`;
+            document.getElementById('pStayAt').innerText = s.stayAt;
+            document.getElementById('pIdMarks').innerHTML = `1. ${s.idMark1}<br>2. ${s.idMark2}`;
+
+            document.getElementById('pReligion').innerText = `${s.religion} (Minority: ${s.minority})`;
+            document.getElementById('pCaste').innerText = `${s.caste} (${s.casteName})`;
+            document.getElementById('pCasteCert').innerText = s.casteCertNo;
+            document.getElementById('pIncome').innerText = `₹${parseInt(s.income).toLocaleString('en-IN')}`;
+            document.getElementById('pIncomeCert').innerText = s.incomeCertNo;
+            document.getElementById('pPwd').innerText = s.pwd;
+
+            // Address Tab
+            ['addr', 'perm'].forEach(prefix => {
+                document.getElementById(`${prefix}State`).innerText = s.state;
+                document.getElementById(`${prefix}District`).innerText = s.district;
+                document.getElementById(`${prefix}Mandal`).innerText = s.mandal;
+                document.getElementById(`${prefix}Village`).innerText = s.village;
+                document.getElementById(`${prefix}Street`).innerText = s.street;
+                document.getElementById(`${prefix}House`).innerText = s.house;
+                document.getElementById(`${prefix}Pin`).innerText = s.pin;
+            });
+
+            // SSC Tab
+            document.getElementById('sscHt').innerText = s.sscHt;
+            document.getElementById('sscBoard').innerText = s.sscBoard;
+            document.getElementById('sscSchool').innerText = s.sscSchool;
+            document.getElementById('sscAddress').innerText = s.sscAddress;
+            document.getElementById('sscYear').innerText = s.sscYear;
+            document.getElementById('sscMarks').innerText = `${s.sscObtainedMarks} / ${s.sscMaxMarks} Grade`;
+            document.getElementById('sscPct').innerText = `${s.sscPct}%`;
+            document.getElementById('sscMediumPass').innerText = `${s.sscMedium} • ${s.sscPassType}`;
+
+            // 10+2 Inter Tab
+            document.getElementById('interHt').innerText = s.interHt;
+            document.getElementById('interBoard').innerText = s.interBoard;
+            document.getElementById('interCollege').innerText = s.interCollege;
+            document.getElementById('interAddress').innerText = s.interAddress;
+            document.getElementById('interGroup').innerText = `${s.interGroup} (Maths, Physics, Chem)`;
+            document.getElementById('interYear').innerText = s.interYear;
+            document.getElementById('interMarks').innerText = `${s.interObtainedMarks} / ${s.interMaxMarks} Marks`;
+            document.getElementById('interPctPass').innerText = `${(s.interObtainedMarks / s.interMaxMarks * 100).toFixed(1)}% • ${s.interPassType}`;
+
+            // Entrance Exam Tab
+            // EAMCET
+            document.getElementById('eamcetHtVal').innerText = s.emcetHt;
+            document.getElementById('eamcetRankVal').innerText = `#${s.emcetRank.toLocaleString()}`;
+            document.getElementById('eamcetMarksVal').innerText = s.emcetMarks;
+            document.getElementById('eamcetCatRankVal').innerText = s.emcetCatRank;
+            document.getElementById('eamcetIpeVal').innerText = `${s.emcetIpe}%`;
+            document.getElementById('eamcetMathVal').innerText = `${s.emcetMath} Marks`;
+            document.getElementById('eamcetPhysVal').innerText = `${s.emcetPhys} Marks`;
+            document.getElementById('eamcetChemVal').innerText = `${s.emcetChem} Marks`;
+
+            // JEE Main
+            document.getElementById('jeeAppVal').innerText = s.jeeApp;
+            document.getElementById('jeeSessionVal').innerText = s.jeeSession;
+            document.getElementById('jeePctVal').innerText = `${s.jeePct}%`;
+            document.getElementById('jeeAirVal').innerText = `#${s.jeeAir.toLocaleString()}`;
+            document.getElementById('jeeCatRankVal').innerText = s.jeeCatRank;
+            document.getElementById('jeeMathVal').innerText = `${s.jeeMath}%`;
+            document.getElementById('jeePhysVal').innerText = `${s.jeePhys}%`;
+            document.getElementById('jeeChemVal').innerText = `${s.jeeChem}%`;
+
+            // JEE Advanced
+            document.getElementById('jeeAdvRollVal').innerText = s.jeeAdvRoll;
+            document.getElementById('jeeAdvAirVal').innerText = s.jeeAdvAir ? `#${s.jeeAdvAir.toLocaleString()}` : 'N/A';
+            document.getElementById('jeeAdvScoreVal').innerText = `${s.jeeAdvScore} Marks`;
+            document.getElementById('jeeAdvP1Val').innerText = `${s.jeeAdvP1} Marks`;
+            document.getElementById('jeeAdvP2Val').innerText = `${s.jeeAdvP2} Marks`;
+            document.getElementById('jeeAdvMathVal').innerText = `${s.jeeAdvMath} Marks`;
+            document.getElementById('jeeAdvPhysVal').innerText = `${s.jeeAdvPhys} Marks`;
+            document.getElementById('jeeAdvChemVal').innerText = `${s.jeeAdvChem} Marks`;
+        }
+
+
+        // FORM EDIT MODAL POPULATOR
+        function switchFormTab(tab) {
+            const tabs = ['basic', 'address', 'ssc', 'entrance'];
+            tabs.forEach(t => {
+                const btn = document.getElementById(`formTabBtn${t.charAt(0).toUpperCase() + t.slice(1)}`);
+                const content = document.getElementById(`formTab${t.charAt(0).toUpperCase() + t.slice(1)}`);
+
+                if (t === tab) {
+                    btn.className = "pb-3 border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400 font-bold flex items-center space-x-1.5";
+                    content.classList.remove('hidden');
+                } else {
+                    btn.className = "pb-3 border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-white flex items-center space-x-1.5";
+                    content.classList.add('hidden');
+                }
+            });
+        }
+
+        function openEditStudentModal() {
+            const s = student;
+
+            document.getElementById('inputName').value = s.name;
+            document.getElementById('inputRollNo').value = s.enrolment;
+            document.getElementById('inputFatherName').value = s.fatherName;
+            document.getElementById('inputFatherOcc').value = s.fatherOcc;
+            document.getElementById('inputFatherPhone').value = s.fatherMobile;
+            document.getElementById('inputMotherName').value = s.motherName;
+            document.getElementById('inputDept').value = s.branch;
+            document.getElementById('inputMobile').value = s.mobile;
+            document.getElementById('inputEmail').value = s.email;
+            document.getElementById('inputDob').value = s.dob;
+            document.getElementById('inputBloodGroup').value = s.bloodGroup;
+            document.getElementById('inputAadhar').value = s.aadhar;
+            document.getElementById('inputApaar').value = s.apaar;
+            document.getElementById('inputCaste').value = `${s.caste} (${s.casteName})`;
+            document.getElementById('inputIncome').value = s.income;
+
+            document.getElementById('inputHouse').value = s.house;
+            document.getElementById('inputStreet').value = s.street;
+            document.getElementById('inputVillage').value = s.village;
+            document.getElementById('inputMandal').value = s.mandal;
+            document.getElementById('inputDistrict').value = s.district;
+            document.getElementById('inputPin').value = s.pin;
+
+            document.getElementById('inputSscHt').value = s.sscHt;
+            document.getElementById('inputSscMarks').value = `${s.sscObtainedMarks}/${s.sscMaxMarks}`;
+            document.getElementById('inputSscSchool').value = s.sscSchool;
+
+            document.getElementById('inputInterHt').value = s.interHt;
+            document.getElementById('inputInterMarks').value = `${s.interObtainedMarks}/${s.interMaxMarks}`;
+            document.getElementById('inputInterCollege').value = s.interCollege;
+
+            document.getElementById('inputEmcetHt').value = s.emcetHt;
+            document.getElementById('inputEmcetRank').value = s.emcetRank;
+            document.getElementById('inputEmcetMarks').value = s.emcetMarks;
+
+            document.getElementById('inputJeeApp').value = s.jeeApp;
+            document.getElementById('inputJeePct').value = s.jeePct;
+            document.getElementById('inputJeeAir').value = s.jeeAir;
+
+            document.getElementById('inputJeeAdvRoll').value = s.jeeAdvRoll;
+            document.getElementById('inputJeeAdvAir').value = s.jeeAdvAir;
+            document.getElementById('inputJeeAdvScore').value = s.jeeAdvScore;
+
+            switchFormTab('basic');
+            document.getElementById('studentFormModal').classList.remove('hidden');
+        }
+
+        function saveStudentForm(e) {
+            e.preventDefault();
+
+            student.name = document.getElementById('inputName').value.trim();
+            student.enrolment = document.getElementById('inputRollNo').value.trim();
+            student.fatherName = document.getElementById('inputFatherName').value.trim();
+            student.fatherOcc = document.getElementById('inputFatherOcc').value.trim();
+            student.fatherMobile = document.getElementById('inputFatherPhone').value.trim();
+            student.motherName = document.getElementById('inputMotherName').value.trim();
+            student.branch = document.getElementById('inputDept').value.trim();
+            student.mobile = document.getElementById('inputMobile').value.trim();
+            student.email = document.getElementById('inputEmail').value.trim();
+            student.dob = document.getElementById('inputDob').value;
+            student.bloodGroup = document.getElementById('inputBloodGroup').value;
+            student.aadhar = document.getElementById('inputAadhar').value.trim();
+            student.apaar = document.getElementById('inputApaar').value.trim();
+            student.income = document.getElementById('inputIncome').value.trim();
+
+            student.house = document.getElementById('inputHouse').value.trim();
+            student.street = document.getElementById('inputStreet').value.trim();
+            student.village = document.getElementById('inputVillage').value.trim();
+            student.mandal = document.getElementById('inputMandal').value.trim();
+            student.district = document.getElementById('inputDistrict').value.trim();
+            student.pin = document.getElementById('inputPin').value.trim();
+
+            student.emcetHt = document.getElementById('inputEmcetHt').value.trim();
+            student.emcetRank = parseInt(document.getElementById('inputEmcetRank').value) || student.emcetRank;
+            student.emcetMarks = parseFloat(document.getElementById('inputEmcetMarks').value) || student.emcetMarks;
+
+            student.jeeApp = document.getElementById('inputJeeApp').value.trim();
+            student.jeePct = parseFloat(document.getElementById('inputJeePct').value) || student.jeePct;
+            student.jeeAir = parseInt(document.getElementById('inputJeeAir').value) || student.jeeAir;
+
+            student.jeeAdvRoll = document.getElementById('inputJeeAdvRoll').value.trim();
+            student.jeeAdvAir = parseInt(document.getElementById('inputJeeAdvAir').value) || student.jeeAdvAir;
+            student.jeeAdvScore = parseFloat(document.getElementById('inputJeeAdvScore').value) || student.jeeAdvScore;
+
+            saveToLocalStorage();
+            renderStudentPortal();
+            closeModal('studentFormModal');
+            showToast("Student profile updated successfully!");
+        }
+
+        // EMERGENCY PASS MODAL
+        function openEmergencyPassModal() {
+            const s = student;
+            document.getElementById('cardName').innerText = s.name;
+            document.getElementById('cardSub').innerText = `${s.enrolment} • ${s.branch}`;
+            document.getElementById('cardBloodGroup').innerText = s.bloodGroup;
+
+            document.getElementById('cardEmcetRank').innerText = `#${s.emcetRank.toLocaleString()}`;
+            document.getElementById('cardJeePct').innerText = `${s.jeePct}%`;
+            document.getElementById('cardJeeAdv').innerText = s.jeeAdvAir ? `#${s.jeeAdvAir.toLocaleString()}` : 'N/A';
+
+            document.getElementById('cardFatherPhone').innerText = s.fatherMobile;
+            document.getElementById('cardFatherCall').href = `tel:${s.fatherMobile}`;
+
+            document.getElementById('cardLocalAddress').innerText = `H.No ${s.house}, ${s.street}, ${s.village}, ${s.mandal}, ${s.district}, ${s.state} - ${s.pin}`;
+
+            document.getElementById('emergencyCardModal').classList.remove('hidden');
+        }
+
+        // RESET PROMPT
+        function promptResetDemoData() {
+            document.getElementById('confirmModalTitle').innerText = 'Reset to Image Record?';
+            document.getElementById('confirmModalText').innerText = 'This will reset all modified fields back to the original Challuri Nanda Kishore extracted values.';
+
+            const btn = document.getElementById('confirmModalActionBtn');
+            btn.onclick = function() {
+                student = { ...defaultStudentData };
+                saveToLocalStorage();
+                renderStudentPortal();
+                closeModal('confirmModal');
+                showToast('Reset to original registration record data.');
+            };
+
+            document.getElementById('confirmModal').classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        // EXPORT LOGIC
+        function exportData(format) {
+            if (format === 'json') {
+                const blob = new Blob([JSON.stringify(student, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `Student_Profile_${student.enrolment}_${student.name.replace(/\s+/g, '_')}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                showToast('Downloaded JSON Profile Data.');
+            }
+        }
+    </script>
+</body>
+</html>

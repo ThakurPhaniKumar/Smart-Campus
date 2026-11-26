@@ -1,0 +1,577 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==========================================================================
+   SMART CAMPUS ERP — MIDNIGHT SLATE + EMERALD GREEN DESIGN SYSTEM
+   Phase 3 & Phase 5: Primary Color System & CSS Variables Specification
+   ========================================================================== */
+
+:root,
+[data-theme="cyber-dark"] {
+  /* PHASE 5: MANDATORY SPECIFICATION CSS VARIABLES */
+  --color-background: #0B1220;
+  --color-sidebar: #101A2B;
+  --color-header: #111C2E;
+  --color-card: #172438;
+  --color-surface: #1C2B40;
+  --color-input: #1C2B40;
+  --color-border: #29394F;
+  --color-divider: #26364B;
+  --color-primary: #10B981;
+  --color-primary-hover: #34D399;
+  --color-text-primary: #F1F5F9;
+  --color-text-secondary: #A7B4C5;
+  --color-text-muted: #8291A5;
+  --font-primary: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  /* BACKWARD COMPATIBILITY / COMPONENT DYNAMIC VARIABLE MAPPINGS */
+  --theme-bg-main: #0B1220;
+  --theme-bg-secondary: #101A2B;
+  --theme-bg-card: #172438;
+  --theme-bg-card-hover: #1C2B40;
+  --theme-bg-card-subtle: #1C2B40;
+  --theme-primary: #10B981;          /* Primary Emerald */
+  --theme-primary-hover: #34D399;    /* Emerald Hover */
+  --theme-accent-indigo: #059669;    /* Deep Emerald */
+  --theme-accent-sky: #34D399;       /* Mint Emerald */
+  --theme-accent-emerald: #10B981;   /* Emerald Green */
+  --theme-text-main: #F1F5F9;        /* Primary Text */
+  --theme-text-secondary: #A7B4C5;   /* Secondary Text */
+  --theme-text-muted: #8291A5;       /* Muted Text */
+  --theme-border: #29394F;          /* Subtle Borders */
+  --theme-border-strong: rgba(16, 185, 129, 0.45);
+  --theme-card-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7), 0 0 20px -5px rgba(16, 185, 129, 0.08);
+  --theme-glass-panel: #172438;
+  --theme-glass-card: #172438;
+  --theme-header-bg: #111C2E;
+  --theme-sidebar-bg: #101A2B;
+  --theme-input-bg: #1C2B40;
+  --theme-input-border: #29394F;
+  --theme-input-focus: #10B981;
+  --theme-active-nav-bg: linear-gradient(135deg, rgba(16, 185, 129, 0.20) 0%, rgba(5, 150, 105, 0.15) 100%);
+  --theme-active-nav-text: #10B981;
+  --theme-active-nav-border: #10B981;
+  --theme-active-nav-shadow: 0 0 16px rgba(16, 185, 129, 0.22);
+  --theme-scrollbar-track: #101A2B;
+  --theme-scrollbar-thumb: #29394F;
+  --theme-scrollbar-hover: #10B981;
+  --theme-glow: 0 0 25px -5px rgba(16, 185, 129, 0.25);
+  color-scheme: dark;
+}
+
+[data-theme="nature-dark"] {
+  /* THEME 2: NATURE CAMPUS ALIGNED TO MIDNIGHT SLATE WITH DEEP EMERALD ACCENTS */
+  --color-background: #0B1220;
+  --color-sidebar: #101A2B;
+  --color-header: #111C2E;
+  --color-card: #172438;
+  --color-surface: #1C2B40;
+  --color-input: #1C2B40;
+  --color-border: #29394F;
+  --color-divider: #26364B;
+  --color-primary: #10B981;
+  --color-primary-hover: #34D399;
+  --color-text-primary: #F1F5F9;
+  --color-text-secondary: #A7B4C5;
+  --color-text-muted: #8291A5;
+  --font-primary: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  --theme-bg-main: #0B1220;
+  --theme-bg-secondary: #101A2B;
+  --theme-bg-card: #172438;
+  --theme-bg-card-hover: #1C2B40;
+  --theme-bg-card-subtle: #1C2B40;
+  --theme-primary: #10B981;
+  --theme-primary-hover: #34D399;
+  --theme-accent-indigo: #059669;
+  --theme-accent-sky: #34D399;
+  --theme-accent-emerald: #10B981;
+  --theme-text-main: #F1F5F9;
+  --theme-text-secondary: #A7B4C5;
+  --theme-text-muted: #8291A5;
+  --theme-border: #29394F;
+  --theme-border-strong: rgba(16, 185, 129, 0.45);
+  --theme-card-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7), 0 0 20px -5px rgba(16, 185, 129, 0.12);
+  --theme-glass-panel: #172438;
+  --theme-glass-card: #172438;
+  --theme-header-bg: #111C2E;
+  --theme-sidebar-bg: #101A2B;
+  --theme-input-bg: #1C2B40;
+  --theme-input-border: #29394F;
+  --theme-input-focus: #10B981;
+  --theme-active-nav-bg: linear-gradient(135deg, rgba(16, 185, 129, 0.22) 0%, rgba(5, 150, 105, 0.18) 100%);
+  --theme-active-nav-text: #34D399;
+  --theme-active-nav-border: #34D399;
+  --theme-active-nav-shadow: 0 0 18px rgba(16, 185, 129, 0.25);
+  --theme-scrollbar-track: #101A2B;
+  --theme-scrollbar-thumb: #29394F;
+  --theme-scrollbar-hover: #34D399;
+  --theme-glow: 0 0 25px -5px rgba(16, 185, 129, 0.3);
+  color-scheme: dark;
+}
+
+[data-theme="tech-light"] {
+  /* THEME: TECH LIGHT (WHITE / DAYLIGHT MODE OPTION) */
+  --color-background: #F8FAFC;
+  --color-sidebar: #FFFFFF;
+  --color-header: #FFFFFF;
+  --color-card: #FFFFFF;
+  --color-surface: #F1F5F9;
+  --color-input: #FFFFFF;
+  --color-border: #E2E8F0;
+  --color-divider: #E2E8F0;
+  --color-primary: #10B981;
+  --color-primary-hover: #059669;
+  --color-text-primary: #0F172A;
+  --color-text-secondary: #475569;
+  --color-text-muted: #94A3B8;
+  --font-primary: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  --theme-bg-main: #F8FAFC;
+  --theme-bg-secondary: #F1F5F9;
+  --theme-bg-card: #FFFFFF;
+  --theme-bg-card-hover: #F8FAFC;
+  --theme-bg-card-subtle: #F1F5F9;
+  --theme-primary: #2563EB;          /* Primary Blue */
+  --theme-primary-hover: #1D4ED8;
+  --theme-accent-indigo: #8B5CF6;    /* Purple */
+  --theme-accent-sky: #06B6D4;       /* Electric Cyan */
+  --theme-accent-emerald: #10B981;   /* Emerald Green */
+  --theme-text-main: #0F172A;
+  --theme-text-secondary: #475569;
+  --theme-text-muted: #94A3B8;
+  --theme-border: #E2E8F0;
+  --theme-border-strong: #93C5FD;
+  --theme-card-shadow: 0 4px 18px -2px rgba(15, 23, 42, 0.06), 0 1px 3px 0 rgba(15, 23, 42, 0.03);
+  --theme-glass-panel: #FFFFFF;
+  --theme-glass-card: #FFFFFF;
+  --theme-header-bg: #FFFFFF;
+  --theme-sidebar-bg: #FFFFFF;
+  --theme-input-bg: #FFFFFF;
+  --theme-input-border: #CBD5E1;
+  --theme-input-focus: #2563EB;
+  --theme-active-nav-bg: linear-gradient(135deg, rgba(37, 99, 235, 0.1) 0%, rgba(6, 182, 212, 0.08) 100%);
+  --theme-active-nav-text: #2563EB;
+  --theme-active-nav-border: rgba(37, 99, 235, 0.35);
+  --theme-active-nav-shadow: 0 4px 14px rgba(37, 99, 235, 0.08);
+  --theme-scrollbar-track: #F1F5F9;
+  --theme-scrollbar-thumb: #CBD5E1;
+  --theme-scrollbar-hover: #94A3B8;
+  --theme-glow: 0 0 25px -5px rgba(37, 99, 235, 0.15);
+  color-scheme: light;
+}
+
+/* ==========================================================================
+   GLOBAL SMOOTH THEME TRANSITION
+   ========================================================================== */
+body,
+main,
+aside,
+header,
+.glass-panel,
+.glass-card,
+input,
+select,
+textarea,
+button {
+  transition: background-color 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+              color 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+              border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+              box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Custom Ultra-Smooth Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--theme-scrollbar-track);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--theme-scrollbar-thumb);
+  border-radius: 9999px;
+  border: 1px solid var(--theme-border);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--theme-scrollbar-hover);
+}
+
+/* ==========================================================================
+   BACKGROUND SYSTEMS: TECH NETWORK (WHITE) & CYBER-ACADEMIC (DARK)
+   ========================================================================== */
+.bg-tech-grid {
+  background-image: 
+    radial-gradient(rgba(37, 99, 235, 0.12) 1px, transparent 1px),
+    linear-gradient(to right, rgba(37, 99, 235, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(37, 99, 235, 0.035) 1px, transparent 1px);
+  background-size: 32px 32px, 32px 32px, 32px 32px;
+  background-position: -1px -1px, -1px -1px, -1px -1px;
+}
+
+.bg-campus-grid {
+  background-image: 
+    radial-gradient(rgba(34, 211, 238, 0.15) 1.2px, transparent 1.2px),
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 38px 38px, 38px 38px, 38px 38px;
+  background-position: -1px -1px, -1px -1px, -1px -1px;
+}
+
+/* Subtle Vignette Mask for Grid */
+.mask-radial-vignette {
+  mask-image: radial-gradient(circle at 50% 35%, black 40%, rgba(0, 0, 0, 0.3) 75%, transparent 95%);
+  -webkit-mask-image: radial-gradient(circle at 50% 35%, black 40%, rgba(0, 0, 0, 0.3) 75%, transparent 95%);
+}
+
+/* Dynamic Aurora Orb Keyframes */
+@keyframes aurora-float-1 {
+  0%, 100% {
+    transform: translate(0px, 0px) scale(1);
+    opacity: 0.16;
+  }
+  50% {
+    transform: translate(45px, -30px) scale(1.15);
+    opacity: 0.26;
+  }
+}
+
+@keyframes aurora-float-2 {
+  0%, 100% {
+    transform: translate(0px, 0px) scale(1);
+    opacity: 0.14;
+  }
+  50% {
+    transform: translate(-40px, 35px) scale(1.2);
+    opacity: 0.22;
+  }
+}
+
+@keyframes aurora-float-3 {
+  0%, 100% {
+    transform: translate(0px, 0px) scale(1);
+    opacity: 0.10;
+  }
+  50% {
+    transform: translate(30px, 40px) scale(0.92);
+    opacity: 0.20;
+  }
+}
+
+.animate-aurora-1 { animation: aurora-float-1 18s ease-in-out infinite; }
+.animate-aurora-2 { animation: aurora-float-2 22s ease-in-out infinite; }
+.animate-aurora-3 { animation: aurora-float-3 20s ease-in-out infinite; }
+
+/* Scanline / Circuit Overlay Effect */
+.bg-scanlines {
+  background: linear-gradient(to bottom, transparent 50%, rgba(0, 0, 0, 0.2) 51%);
+  background-size: 100% 4px;
+}
+
+/* Interior Glassmorphism System */
+.glass-panel {
+  background: var(--theme-glass-panel);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--theme-border);
+  box-shadow: var(--theme-card-shadow);
+}
+
+.glass-card {
+  background: var(--theme-glass-card);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--theme-border);
+  box-shadow: var(--theme-card-shadow);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.glass-card:hover {
+  border-color: var(--theme-border-strong);
+  box-shadow: 0 12px 32px -8px rgba(6, 182, 212, 0.2), inset 0 1px 0 0 rgba(34, 211, 238, 0.15);
+  transform: translateY(-1px);
+}
+
+/* Nav Active Button Glow */
+.active-nav-btn {
+  background: var(--theme-active-nav-bg);
+  color: var(--theme-active-nav-text) !important;
+  border: 1px solid var(--theme-active-nav-border);
+  box-shadow: var(--theme-active-nav-shadow);
+}
+
+/* Interior Glow Accents */
+.glow-cyan {
+  box-shadow: 0 0 25px -5px rgba(6, 182, 212, 0.25);
+}
+.glow-indigo {
+  box-shadow: 0 0 25px -5px rgba(99, 102, 241, 0.25);
+}
+.glow-emerald {
+  box-shadow: 0 0 25px -5px rgba(16, 185, 129, 0.25);
+}
+
+/* High-Tech Shimmer Effect */
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.animate-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.animate-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent);
+  animation: shimmer 2.5s infinite;
+}
+
+/* ==========================================================================
+   GLOBAL TYPOGRAPHY HIERARCHY (INTER FONT FAMILY — PHASE 2)
+   ========================================================================== */
+body {
+  font-family: var(--font-primary, 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+  background-color: var(--color-background, #0B1220);
+  color: var(--color-text-primary, #F1F5F9);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Headings Typography */
+h1 {
+  font-family: var(--font-primary, 'Inter', sans-serif);
+  font-weight: 700;
+  font-size: clamp(1.625rem, 2.5vw, 1.875rem); /* 26px - 30px */
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--color-text-primary, #F1F5F9);
+}
+
+h2 {
+  font-family: var(--font-primary, 'Inter', sans-serif);
+  font-weight: 600;
+  font-size: clamp(1.25rem, 2vw, 1.5rem); /* 20px - 24px */
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  color: var(--color-text-primary, #F1F5F9);
+}
+
+h3 {
+  font-family: var(--font-primary, 'Inter', sans-serif);
+  font-weight: 600;
+  font-size: clamp(0.9375rem, 1.5vw, 1.0625rem); /* 15px - 17px */
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  color: var(--color-text-primary, #F1F5F9);
+}
+
+h4, h5, h6 {
+  font-family: var(--font-primary, 'Inter', sans-serif);
+  font-weight: 600;
+  color: var(--color-text-primary, #F1F5F9);
+}
+
+p, span, div {
+  font-family: var(--font-primary, 'Inter', sans-serif);
+}
+
+/* Form Labels */
+label {
+  font-family: var(--font-primary, 'Inter', sans-serif);
+  font-weight: 500;
+  font-size: 0.8125rem; /* ~13px */
+  color: var(--color-text-secondary, #A7B4C5);
+  display: inline-block;
+}
+
+/* Button Typography */
+button, .btn {
+  font-family: var(--font-primary, 'Inter', sans-serif);
+  font-weight: 600;
+  font-size: 0.875rem; /* 14px */
+}
+
+/* Table Typography & Midnight Slate Theme */
+table thead tr {
+  background-color: var(--color-surface, #1C2B40);
+  border-bottom: 1px solid var(--color-divider, #26364B);
+}
+
+th {
+  font-family: var(--font-primary, 'Inter', sans-serif);
+  font-weight: 600;
+  font-size: 0.8125rem; /* 13px */
+  color: var(--color-text-secondary, #A7B4C5);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+td {
+  font-family: var(--font-primary, 'Inter', sans-serif);
+  font-weight: 400;
+  font-size: 0.84375rem; /* 13.5px */
+  color: var(--color-text-primary, #F1F5F9);
+}
+
+tbody tr {
+  border-bottom: 1px solid var(--color-divider, #26364B);
+  transition: background-color 0.15s ease-in-out;
+}
+
+tbody tr:hover {
+  background-color: rgba(28, 43, 64, 0.45);
+}
+
+/* Inputs & Form Elements (Midnight Slate Theme) */
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+  background-color: var(--color-input, #1C2B40);
+  border: 1px solid var(--color-border, #29394F);
+  color: var(--color-text-primary, #F1F5F9);
+  font-family: var(--font-primary, 'Inter', sans-serif);
+  font-size: 0.84375rem;
+  border-radius: 0.75rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--color-primary, #10B981);
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--color-text-muted, #8291A5);
+}
+
+/* Midnight Slate + Emerald Utility Classes */
+.bg-midnight-main { background-color: #0B1220; }
+.bg-midnight-sidebar { background-color: #101A2B; }
+.bg-midnight-header { background-color: #111C2E; }
+.bg-midnight-card { background-color: #172438; }
+.bg-midnight-surface { background-color: #1C2B40; }
+.bg-midnight-input { background-color: #1C2B40; }
+.border-midnight { border-color: #29394F; }
+.border-midnight-divider { border-color: #26364B; }
+.text-midnight-primary { color: #F1F5F9; }
+.text-midnight-secondary { color: #A7B4C5; }
+.text-midnight-muted { color: #8291A5; }
+.text-emerald-primary { color: #10B981; }
+.text-emerald-hover { color: #34D399; }
+.bg-emerald-primary { background-color: #10B981; }
+.bg-emerald-hover { background-color: #34D399; }
+
+/* Subtle card styling for Midnight Slate */
+.card-midnight {
+  background-color: #172438;
+  border: 1px solid #29394F;
+  border-radius: 1rem;
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.4);
+}
+
+/* Theme Adaptation for Light Mode Elements */
+[data-theme="tech-light"] .bg-slate-900,
+[data-theme="tech-light"] .bg-slate-950,
+[data-theme="tech-light"] .bg-slate-900\/90,
+[data-theme="tech-light"] .bg-slate-900\/80,
+[data-theme="tech-light"] .bg-slate-900\/70,
+[data-theme="tech-light"] .bg-slate-900\/60,
+[data-theme="tech-light"] .bg-slate-900\/50,
+[data-theme="tech-light"] .bg-slate-950\/40,
+[data-theme="tech-light"] .bg-slate-950\/50,
+[data-theme="tech-light"] .bg-slate-950\/60,
+[data-theme="tech-light"] .bg-slate-950\/70,
+[data-theme="tech-light"] .bg-slate-950\/80,
+[data-theme="tech-light"] .bg-slate-950\/90 {
+  background-color: #FFFFFF !important;
+}
+
+[data-theme="tech-light"] .bg-slate-800,
+[data-theme="tech-light"] .bg-slate-800\/90,
+[data-theme="tech-light"] .bg-slate-800\/80,
+[data-theme="tech-light"] .bg-slate-800\/70,
+[data-theme="tech-light"] .bg-slate-800\/60,
+[data-theme="tech-light"] .bg-slate-800\/50,
+[data-theme="tech-light"] .bg-slate-800\/40,
+[data-theme="tech-light"] .bg-slate-800\/30,
+[data-theme="tech-light"] .bg-slate-800\/20 {
+  background-color: #F8FAFC !important;
+}
+
+[data-theme="tech-light"] .border-slate-800,
+[data-theme="tech-light"] .border-slate-700,
+[data-theme="tech-light"] .border-slate-800\/80,
+[data-theme="tech-light"] .border-slate-800\/60,
+[data-theme="tech-light"] .border-slate-700\/70,
+[data-theme="tech-light"] .border-slate-700\/60,
+[data-theme="tech-light"] .border-slate-700\/50,
+[data-theme="tech-light"] .border-slate-700\/40,
+[data-theme="tech-light"] .border-slate-700\/30,
+[data-theme="tech-light"] .border-white\/10,
+[data-theme="tech-light"] .border-white\/20,
+[data-theme="tech-light"] .border-white\/5 {
+  border-color: #E2E8F0 !important;
+}
+
+[data-theme="tech-light"] h1.text-white,
+[data-theme="tech-light"] h2.text-white,
+[data-theme="tech-light"] h3.text-white,
+[data-theme="tech-light"] h4.text-white,
+[data-theme="tech-light"] .text-slate-100,
+[data-theme="tech-light"] .text-slate-200 {
+  color: #0F172A !important;
+}
+
+[data-theme="tech-light"] .text-slate-300,
+[data-theme="tech-light"] .text-slate-400 {
+  color: #475569 !important;
+}
+
+[data-theme="tech-light"] .text-slate-500 {
+  color: #94A3B8 !important;
+}
+
+[data-theme="tech-light"] input:not([type="checkbox"]):not([type="radio"]),
+[data-theme="tech-light"] select,
+[data-theme="tech-light"] textarea {
+  background-color: #FFFFFF !important;
+  color: #0F172A !important;
+  border-color: #CBD5E1 !important;
+}
+
+[data-theme="tech-light"] input:focus,
+[data-theme="tech-light"] select:focus,
+[data-theme="tech-light"] textarea:focus {
+  border-color: #2563EB !important;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2) !important;
+}
+
+[data-theme="tech-light"] input::placeholder,
+[data-theme="tech-light"] textarea::placeholder {
+  color: #94A3B8 !important;
+}
+
+[data-theme="tech-light"] table thead tr {
+  background-color: #F8FAFC !important;
+  color: #475569 !important;
+  border-bottom: 1px solid #E2E8F0 !important;
+}
+
+[data-theme="tech-light"] table tbody tr {
+  border-bottom: 1px solid #F1F5F9 !important;
+}
+
+[data-theme="tech-light"] table tbody tr:hover {
+  background-color: rgba(37, 99, 235, 0.04) !important;
+}

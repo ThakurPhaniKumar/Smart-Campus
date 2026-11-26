@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Academic Timetable Pro — Student & Faculty Master Scheduler</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .smooth-transition {
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .hero-gradient {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #0f172a 100%);
+    }
+    .slot-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.12);
+    }
+    body.dark-mode {
+      background-color: #090d16;
+      color: #f8fafc;
+    }
+    body.dark-mode .surface-card {
+      background-color: #111827 !important;
+      border-color: #1f2937 !important;
+      color: #f8fafc !important;
+    }
+    body.dark-mode .surface-sub {
+      background-color: #1e293b !important;
+      border-color: #334155 !important;
+      color: #e2e8f0 !important;
+    }
+    body.dark-mode .text-main {
+      color: #f8fafc !important;
+    }
+    body.dark-mode .text-muted {
+      color: #94a3b8 !important;
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: white !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col smooth-transition">
+
+  <!-- Executive Header -->
+  <header class="hero-gradient text-white border-b border-slate-800 sticky top-0 z-30 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center text-white font-bold shadow-md border border-indigo-400/30">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-extrabold text-base sm:text-lg tracking-tight text-white">Academic Timetable Pro</h1>
+            <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">
+              Sem VII • 2026–27
+            </span>
+          </div>
+          <p class="text-xs text-slate-300">Synchronized Student Master Schedule &amp; Faculty Workload Roster</p>
+        </div>
+      </div>
+
+      <!-- Mode Switcher Tabs -->
+      <div class="no-print flex flex-wrap items-center bg-slate-900/90 p-1 rounded-xl border border-slate-700/80 gap-1" role="tablist">
+        <button type="button" data-mode="student" class="mode-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-sm smooth-transition">
+          Student Timetable
+        </button>
+        <button type="button" data-mode="faculty" class="mode-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white smooth-transition">
+          Faculty Timetable
+        </button>
+        <button type="button" data-mode="both" class="mode-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white smooth-transition">
+          Both (Split View)
+        </button>
+      </div>
+
+      <!-- Toolbar Actions -->
+      <div class="no-print flex flex-wrap items-center gap-2">
+        <button type="button" id="openAddSlotModalBtn" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white shadow-sm smooth-transition">
+          + Edit / Assign Slot
+        </button>
+        <button type="button" id="exportCsvBtn" class="px-3 py-1.5 rounded-lg border border-indigo-400/40 bg-indigo-500/20 hover:bg-indigo-500/30 text-xs font-semibold text-indigo-200 smooth-transition">
+          Export CSV
+        </button>
+        <button type="button" id="resetScheduleBtn" class="px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 smooth-transition">
+          Reset Default
+        </button>
+        <button type="button" id="themeToggleBtn" class="px-2.5 py-1.5 rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 smooth-transition">
+          Theme
+        </button>
+        <button type="button" id="printTimetableBtn" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white shadow-sm smooth-transition">
+          Print
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto w-full px-4 sm:px-6 py-6 flex-1 space-y-6">
+
+    <!-- Top KPI & Filter Bar -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="surface-card bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Student Batch</span>
+          <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700">Room LH-302</span>
+        </div>
+        <div class="text-lg font-extrabold text-main text-slate-900 mt-1.5">B.Tech CSE (AI &amp; ML)</div>
+        <p id="kpiStudentHours" class="text-xs text-muted text-slate-500 mt-1">30 Scheduled Periods / Week (Mon–Sat)</p>
+      </div>
+
+      <div class="surface-card bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">L-T-P Split</span>
+          <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">Balanced Load</span>
+        </div>
+        <div id="kpiLtpBreakdown" class="text-lg font-extrabold text-emerald-600 mono mt-1.5">18L • 4T • 8P</div>
+        <p class="text-xs text-muted text-slate-500 mt-1">Lectures, Tutorials &amp; Practical Labs</p>
+      </div>
+
+      <div class="surface-card bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Active Faculty</span>
+          <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-purple-50 text-purple-700">4 Core Professors</span>
+        </div>
+        <div id="kpiActiveFacultyName" class="text-base font-extrabold text-main text-slate-900 truncate mt-1.5">Dr. A. Vishwanath</div>
+        <p id="kpiActiveFacultyLoad" class="text-xs text-muted text-slate-500 mt-1">Quantum Computing • 11 hrs/wk</p>
+      </div>
+
+      <div class="surface-card bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Subject Filter</span>
+          <button type="button" id="clearSubjectFilterBtn" class="text-[11px] font-semibold text-indigo-600 hover:underline">Show All</button>
+        </div>
+        <div class="mt-2">
+          <select id="subjectHighlightSelect" aria-label="Highlight subject" class="w-full text-xs font-semibold rounded-xl border border-slate-300 px-3 py-2 bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="ALL">All Subjects (No Filter)</option>
+            <option value="QC">QUANTUM COMPUTING (CS-701)</option>
+            <option value="AVR">AUGMENTED &amp; VIRTUAL REALITY (CS-702)</option>
+            <option value="RL">REINFORCEMENT LEARNING (CS-703)</option>
+            <option value="DCO">DATA CENTER OPERATIONS (CS-704)</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 1: STUDENT MASTER TIMETABLE                                 -->
+    <!-- =================================================================== -->
+    <section id="studentTimetableSection" class="space-y-4">
+      <div class="surface-card bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <!-- Section Banner -->
+        <div class="bg-slate-900 text-white px-5 py-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">
+                Student Master Schedule
+              </span>
+              <span class="mono text-xs text-slate-400">Section A • Room LH-302 &amp; AI Lab-2</span>
+            </div>
+            <h2 class="text-base sm:text-lg font-bold mt-1">Weekly Class &amp; Lab Timetable (Monday – Saturday)</h2>
+          </div>
+
+          <!-- Day Filter Pills -->
+          <div class="no-print flex flex-wrap items-center gap-1 bg-slate-800 p-1 rounded-xl border border-slate-700">
+            <button type="button" data-day="ALL" class="day-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-600 text-white">All Days</button>
+            <button type="button" data-day="Monday" class="day-filter-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-300 hover:text-white">Mon</button>
+            <button type="button" data-day="Tuesday" class="day-filter-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-300 hover:text-white">Tue</button>
+            <button type="button" data-day="Wednesday" class="day-filter-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-300 hover:text-white">Wed</button>
+            <button type="button" data-day="Thursday" class="day-filter-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-300 hover:text-white">Thu</button>
+            <button type="button" data-day="Friday" class="day-filter-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-300 hover:text-white">Fri</button>
+            <button type="button" data-day="Saturday" class="day-filter-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-300 hover:text-white">Sat</button>
+          </div>
+        </div>
+
+        <!-- Legend Bar -->
+        <div class="surface-sub px-5 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="inline-flex items-center gap-1.5 font-medium text-slate-600"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>Quantum Computing</span>
+            <span class="inline-flex items-center gap-1.5 font-medium text-slate-600"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Augmented &amp; VR</span>
+            <span class="inline-flex items-center gap-1.5 font-medium text-slate-600"><span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span>Reinforcement Learning</span>
+            <span class="inline-flex items-center gap-1.5 font-medium text-slate-600"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Data Center Ops</span>
+            <span class="inline-flex items-center gap-1.5 font-medium text-slate-600"><span class="w-2.5 h-2.5 rounded-full bg-cyan-500"></span>Practical Lab / Project</span>
+          </div>
+          <span class="text-[11px] text-slate-400">Click any period cell to customize subject, room, or session type</span>
+        </div>
+
+        <!-- Master Timetable Grid -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs min-w-[920px]">
+            <thead>
+              <tr class="surface-sub bg-slate-100/90 border-b border-slate-200 text-slate-600 font-bold">
+                <th class="py-3.5 px-4 w-28 border-r border-slate-200">Day / Period</th>
+                <th class="py-3.5 px-3 text-center">
+                  <div>Period 1</div>
+                  <div class="mono text-[10px] font-normal text-slate-400">09:00 – 09:55</div>
+                </th>
+                <th class="py-3.5 px-3 text-center">
+                  <div>Period 2</div>
+                  <div class="mono text-[10px] font-normal text-slate-400">09:55 – 10:50</div>
+                </th>
+                <th class="py-3.5 px-3 text-center">
+                  <div>Period 3</div>
+                  <div class="mono text-[10px] font-normal text-slate-400">11:05 – 12:00</div>
+                </th>
+                <th class="py-3.5 px-3 text-center">
+                  <div>Period 4</div>
+                  <div class="mono text-[10px] font-normal text-slate-400">12:00 – 12:55</div>
+                </th>
+                <th class="py-3.5 px-2 text-center bg-slate-200/60 w-16">
+                  <div class="text-[10px] uppercase tracking-wider text-slate-500">Lunch</div>
+                  <div class="mono text-[10px] font-normal text-slate-400">12:55–1:45</div>
+                </th>
+                <th class="py-3.5 px-3 text-center">
+                  <div>Period 5</div>
+                  <div class="mono text-[10px] font-normal text-slate-400">01:45 – 02:40</div>
+                </th>
+                <th class="py-3.5 px-3 text-center">
+                  <div>Period 6</div>
+                  <div class="mono text-[10px] font-normal text-slate-400">02:40 – 03:35</div>
+                </th>
+                <th class="py-3.5 px-3 text-center">
+                  <div>Period 7</div>
+                  <div class="mono text-[10px] font-normal text-slate-400">03:35 – 04:30</div>
+                </th>
+              </tr>
+            </thead>
+            <tbody id="studentGridBody" class="divide-y divide-slate-200">
+              <!-- Populated by JavaScript -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Course Credit & L-T-P Summary Directory -->
+      <div class="surface-card bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <h3 class="text-sm font-bold text-main text-slate-900 mb-3">Registered Course Directory &amp; Assigned Faculty</h3>
+        <div id="courseDirectoryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 2: FACULTY TIMETABLE & WORKLOAD ROSTER                      -->
+    <!-- =================================================================== -->
+    <section id="facultyTimetableSection" class="space-y-4">
+      <div class="surface-card bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <!-- Faculty Header & Professor Switcher -->
+        <div class="bg-slate-900 text-white px-5 py-4 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                Faculty Timetable &amp; Roster
+              </span>
+              <span id="facultyDeptBadge" class="mono text-xs text-slate-400">Dept. of Computer Science &amp; AI</span>
+            </div>
+            <h2 id="selectedFacultyTitle" class="text-base sm:text-lg font-bold mt-1">Dr. A. Vishwanath — Weekly Teaching &amp; Consultation Schedule</h2>
+          </div>
+
+          <!-- Faculty Selector Pills -->
+          <div id="facultySelectorPills" class="no-print flex flex-wrap items-center gap-1.5">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Faculty Profile & Workload Strip -->
+        <div id="facultyProfileStrip" class="surface-sub px-5 py-3.5 bg-slate-50 border-b border-slate-200 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Faculty Weekly Schedule Table -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs min-w-[920px]">
+            <thead>
+              <tr class="surface-sub bg-slate-100/90 border-b border-slate-200 text-slate-600 font-bold">
+                <th class="py-3.5 px-4 w-28 border-r border-slate-200">Day / Slot</th>
+                <th class="py-3.5 px-3 text-center">09:00 – 09:55</th>
+                <th class="py-3.5 px-3 text-center">09:55 – 10:50</th>
+                <th class="py-3.5 px-3 text-center">11:05 – 12:00</th>
+                <th class="py-3.5 px-3 text-center">12:00 – 12:55</th>
+                <th class="py-3.5 px-2 text-center bg-slate-200/60 w-16">Lunch</th>
+                <th class="py-3.5 px-3 text-center">01:45 – 02:40</th>
+                <th class="py-3.5 px-3 text-center">02:40 – 03:35</th>
+                <th class="py-3.5 px-3 text-center">03:35 – 04:30</th>
+              </tr>
+            </thead>
+            <tbody id="facultyGridBody" class="divide-y divide-slate-200">
+              <!-- Populated by JavaScript -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- All-Faculty Workload Summary Matrix -->
+      <div class="surface-card bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-main text-slate-900">Department Faculty Workload Summary</h3>
+            <p class="text-xs text-muted text-slate-500">Click any faculty row to inspect their individual timetable above</p>
+          </div>
+          <span class="mono text-xs font-semibold px-2.5 py-1 rounded bg-slate-100 text-slate-700">4 Faculty Members</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="surface-sub bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold">
+                <th class="py-3 px-4">Faculty Name &amp; Designation</th>
+                <th class="py-3 px-4">Primary Course</th>
+                <th class="py-3 px-4 text-center">Cabin / Lab</th>
+                <th class="py-3 px-4 text-center">Lectures / Wk</th>
+                <th class="py-3 px-4 text-center">Labs &amp; Tutorials</th>
+                <th class="py-3 px-4 text-center">Office Hours</th>
+                <th class="py-3 px-4 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="facultySummaryTableBody" class="divide-y divide-slate-200">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- INTERACTIVE SLOT EDITOR MODAL -->
+  <div id="slotModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="surface-card bg-white rounded-2xl max-w-md w-full border border-slate-200 shadow-2xl overflow-hidden">
+      <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-indigo-300 block">Timetable Slot Editor</span>
+          <h3 id="modalSlotTitle" class="text-sm font-bold mt-0.5">Customize Period Slot</h3>
+        </div>
+        <button type="button" id="closeSlotModalBtn" class="text-slate-400 hover:text-white p-1" aria-label="Close slot editor">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="slotEditForm" class="p-5 space-y-4 text-xs">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="editSlotDay" class="block font-semibold text-slate-600 mb-1">Day of Week</label>
+            <select id="editSlotDay" class="w-full rounded-xl border border-slate-300 px-3 py-2 bg-white text-slate-900">
+              <option value="Monday">Monday</option>
+              <option value="Tuesday">Tuesday</option>
+              <option value="Wednesday">Wednesday</option>
+              <option value="Thursday">Thursday</option>
+              <option value="Friday">Friday</option>
+              <option value="Saturday">Saturday</option>
+            </select>
+          </div>
+          <div>
+            <label for="editSlotPeriod" class="block font-semibold text-slate-600 mb-1">Period Slot</label>
+            <select id="editSlotPeriod" class="w-full rounded-xl border border-slate-300 px-3 py-2 bg-white text-slate-900">
+              <option value="0">Period 1 (09:00–09:55)</option>
+              <option value="1">Period 2 (09:55–10:50)</option>
+              <option value="2">Period 3 (11:05–12:00)</option>
+              <option value="3">Period 4 (12:00–12:55)</option>
+              <option value="4">Period 5 (01:45–02:40)</option>
+              <option value="5">Period 6 (02:40–03:35)</option>
+              <option value="6">Period 7 (03:35–04:30)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="editSlotCourse" class="block font-semibold text-slate-600 mb-1">Course / Activity</label>
+          <select id="editSlotCourse" class="w-full rounded-xl border border-slate-300 px-3 py-2 bg-white text-slate-900 font-medium">
+            <option value="QC">QUANTUM COMPUTING (CS-701 — Dr. A. Vishwanath)</option>
+            <option value="AVR">AUGMENTED &amp; VIRTUAL REALITY (CS-702 — Prof. S. Madhavi)</option>
+            <option value="RL">REINFORCEMENT LEARNING (CS-703 — Dr. R. Karthik)</option>
+            <option value="DCO">DATA CENTER OPERATIONS (CS-704 — Prof. K. Srinivas)</option>
+            <option value="FREE">LIBRARY / SELF-STUDY / FREE SLOT</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="editSlotType" class="block font-semibold text-slate-600 mb-1">Session Type</label>
+            <select id="editSlotType" class="w-full rounded-xl border border-slate-300 px-3 py-2 bg-white text-slate-900">
+              <option value="Lecture">Lecture (L)</option>
+              <option value="Lab">Practical Lab (P)</option>
+              <option value="Tutorial">Tutorial (T)</option>
+              <option value="Seminar">Project / Seminar</option>
+            </select>
+          </div>
+          <div>
+            <label for="editSlotRoom" class="block font-semibold text-slate-600 mb-1">Room / Lab Venue</label>
+            <input id="editSlotRoom" type="text" value="LH-302" class="w-full rounded-xl border border-slate-300 px-3 py-2 bg-white text-slate-900 mono" />
+          </div>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button type="button" id="cancelSlotEditBtn" class="px-4 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold">
+            Cancel
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold">
+            Save &amp; Sync Schedule
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // --- CORE COURSE & FACULTY CATALOG ---
+    const COURSES = {
+      QC: {
+        key: 'QC',
+        code: 'CS-701',
+        name: 'QUANTUM COMPUTING',
+        short: 'Quantum Computing',
+        facultyId: 'FAC-1',
+        facultyName: 'Dr. A. Vishwanath',
+        defaultRoom: 'LH-302',
+        badgeBg: 'bg-indigo-50 border-indigo-200 text-indigo-900',
+        pillBg: 'bg-indigo-600 text-white',
+        dot: 'bg-indigo-500'
+      },
+      AVR: {
+        key: 'AVR',
+        code: 'CS-702',
+        name: 'AUGMENTED AND VIRTUAL REALITY',
+        short: 'Augmented & VR',
+        facultyId: 'FAC-2',
+        facultyName: 'Prof. S. Madhavi',
+        defaultRoom: 'XR-Studio 1',
+        badgeBg: 'bg-emerald-50 border-emerald-200 text-emerald-900',
+        pillBg: 'bg-emerald-600 text-white',
+        dot: 'bg-emerald-500'
+      },
+      RL: {
+        key: 'RL',
+        code: 'CS-703',
+        name: 'REINFORCEMENT LEARNING',
+        short: 'Reinforcement Learning',
+        facultyId: 'FAC-3',
+        facultyName: 'Dr. R. Karthik',
+        defaultRoom: 'AI-Lab 204',
+        badgeBg: 'bg-purple-50 border-purple-200 text-purple-900',
+        pillBg: 'bg-purple-600 text-white',
+        dot: 'bg-purple-500'
+      },
+      DCO: {
+        key: 'DCO',
+        code: 'CS-704',
+        name: 'DATA CENTER OPERATIONS AND INFRASTRUCTURE',
+        short: 'Data Center Ops',
+        facultyId: 'FAC-4',
+        facultyName: 'Prof. K. Srinivas',
+        defaultRoom: 'Cloud-Lab 105',
+        badgeBg: 'bg-amber-50 border-amber-200 text-amber-900',
+        pillBg: 'bg-amber-600 text-white',
+        dot: 'bg-amber-500'
+      },
+      FREE: {
+        key: 'FREE',
+        code: 'SELF',
+        name: 'LIBRARY / SELF-STUDY',
+        short: 'Library / Mentoring',
+        facultyId: null,
+        facultyName: 'Self-Guided / Proctor',
+        defaultRoom: 'Central Lib',
+        badgeBg: 'bg-slate-50 border-slate-200 text-slate-500',
+        pillBg: 'bg-slate-400 text-white',
+        dot: 'bg-slate-400'
+      }
+    };
+
+    const FACULTY_LIST = [
+      {
+        id: 'FAC-1',
+        name: 'Dr. A. Vishwanath',
+        role: 'Professor & Dean (Quantum Systems)',
+        courseKey: 'QC',
+        cabin: 'Block-A • Cabin 304',
+        email: 'vishwanath.cs@university.edu',
+        officeSlots: {
+          Monday: [2],
+          Wednesday: [1],
+          Friday: [3]
+        }
+      },
+      {
+        id: 'FAC-2',
+        name: 'Prof. S. Madhavi',
+        role: 'Associate Professor (Immersive Media & XR)',
+        courseKey: 'AVR',
+        cabin: 'XR Innovation Wing • C-108',
+        email: 'madhavi.avr@university.edu',
+        officeSlots: {
+          Tuesday: [1],
+          Thursday: [2],
+          Saturday: [3]
+        }
+      },
+      {
+        id: 'FAC-3',
+        name: 'Dr. R. Karthik',
+        role: 'Associate Professor (Autonomous Agents & RL)',
+        courseKey: 'RL',
+        cabin: 'AI Research Center • R-202',
+        email: 'karthik.rl@university.edu',
+        officeSlots: {
+          Monday: [5],
+          Wednesday: [3],
+          Friday: [1]
+        }
+      },
+      {
+        id: 'FAC-4',
+        name: 'Prof. K. Srinivas',
+        role: 'Assistant Professor (Cloud & Data Center Infra)',
+        courseKey: 'DCO',
+        cabin: 'Systems Block • S-112',
+        email: 'srinivas.dco@university.edu',
+        officeSlots: {
+          Tuesday: [3],
+          Thursday: [5],
+          Saturday: [2]
+        }
+      }
+    ];
+
+    const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const PERIOD_TIMES = [
+      '09:00 – 09:55',
+      '09:55 – 10:50',
+      '11:05 – 12:00',
+      '12:00 – 12:55',
+      '01:45 – 02:40',
+      '02:40 – 03:35',
+      '03:35 – 04:30'
+    ];
+
+    // Initial Master Schedule (6 Days x 7 Periods)
+    const initialSchedule = {
+      Monday: [
+        { course: 'QC', type: 'Lecture', room: 'LH-302' },
+        { course: 'RL', type: 'Lecture', room: 'LH-302' },
+        { course: 'AVR', type: 'Lecture', room: 'LH-302' },
+        { course: 'DCO', type: 'Lecture', room: 'LH-302' },
+        { course: 'QC', type: 'Lab', room: 'Quantum-Lab 1' },
+        { course: 'QC', type: 'Lab', room: 'Quantum-Lab 1' },
+        { course: 'FREE', type: 'Seminar', room: 'Central Lib' }
+      ],
+      Tuesday: [
+        { course: 'RL', type: 'Lecture', room: 'LH-302' },
+        { course: 'DCO', type: 'Lecture', room: 'LH-302' },
+        { course: 'QC', type: 'Tutorial', room: 'LH-302' },
+        { course: 'AVR', type: 'Lecture', room: 'LH-302' },
+        { course: 'AVR', type: 'Lab', room: 'XR-Studio 1' },
+        { course: 'AVR', type: 'Lab', room: 'XR-Studio 1' },
+        { course: 'FREE', type: 'Seminar', room: 'Auditorium' }
+      ],
+      Wednesday: [
+        { course: 'AVR', type: 'Lecture', room: 'LH-302' },
+        { course: 'QC', type: 'Lecture', room: 'LH-302' },
+        { course: 'DCO', type: 'Lecture', room: 'LH-302' },
+        { course: 'RL', type: 'Tutorial', room: 'LH-302' },
+        { course: 'RL', type: 'Lab', room: 'AI-Lab 204' },
+        { course: 'RL', type: 'Lab', room: 'AI-Lab 204' },
+        { course: 'QC', type: 'Lecture', room: 'LH-302' }
+      ],
+      Thursday: [
+        { course: 'DCO', type: 'Lecture', room: 'LH-302' },
+        { course: 'RL', type: 'Lecture', room: 'LH-302' },
+        { course: 'QC', type: 'Lecture', room: 'LH-302' },
+        { course: 'AVR', type: 'Tutorial', room: 'LH-302' },
+        { course: 'DCO', type: 'Lab', room: 'Cloud-Lab 105' },
+        { course: 'DCO', type: 'Lab', room: 'Cloud-Lab 105' },
+        { course: 'RL', type: 'Lecture', room: 'LH-302' }
+      ],
+      Friday: [
+        { course: 'QC', type: 'Lecture', room: 'LH-302' },
+        { course: 'AVR', type: 'Lecture', room: 'LH-302' },
+        { course: 'RL', type: 'Lecture', room: 'LH-302' },
+        { course: 'DCO', type: 'Tutorial', room: 'LH-302' },
+        { course: 'RL', type: 'Lecture', room: 'LH-302' },
+        { course: 'QC', type: 'Lecture', room: 'LH-302' },
+        { course: 'FREE', type: 'Seminar', room: 'Sports / Club' }
+      ],
+      Saturday: [
+        { course: 'AVR', type: 'Lecture', room: 'LH-302' },
+        { course: 'DCO', type: 'Lecture', room: 'LH-302' },
+        { course: 'QC', type: 'Tutorial', room: 'LH-302' },
+        { course: 'RL', type: 'Tutorial', room: 'LH-302' },
+        { course: 'FREE', type: 'Seminar', room: 'Project Wing' },
+        { course: 'FREE', type: 'Seminar', room: 'Project Wing' },
+        { course: 'FREE', type: 'Seminar', room: 'Self-Study' }
+      ]
+    };
+
+    const state = {
+      mode: 'student', // 'student' | 'faculty' | 'both'
+      selectedDay: 'ALL',
+      highlightCourse: 'ALL',
+      selectedFacultyId: 'FAC-1',
+      darkMode: false,
+      schedule: JSON.parse(JSON.stringify(initialSchedule))
+    };
+
+    // --- RENDER EVERYTHING ---
+    function renderAll() {
+      // 1. Mode visibility
+      const studentSec = document.getElementById('studentTimetableSection');
+      const facultySec = document.getElementById('facultyTimetableSection');
+      if (state.mode === 'student') {
+        studentSec.classList.remove('hidden');
+        facultySec.classList.add('hidden');
+      } else if (state.mode === 'faculty') {
+        studentSec.classList.add('hidden');
+        facultySec.classList.remove('hidden');
+      } else {
+        studentSec.classList.remove('hidden');
+        facultySec.classList.remove('hidden');
+      }
+
+      // 2. Compute L-T-P stats
+      let lectures = 0;
+      let tutorials = 0;
+      let labs = 0;
+      let activePeriods = 0;
+
+      DAYS.forEach(day => {
+        state.schedule[day].forEach(slot => {
+          if (slot.course !== 'FREE') {
+            activePeriods += 1;
+            if (slot.type === 'Lecture') lectures += 1;
+            else if (slot.type === 'Tutorial') tutorials += 1;
+            else if (slot.type === 'Lab') labs += 1;
+          }
+        });
+      });
+
+      document.getElementById('kpiStudentHours').textContent = `${activePeriods} Active Classes / Week (Mon–Sat)`;
+      document.getElementById('kpiLtpBreakdown').textContent = `${lectures}L • ${tutorials}T • ${labs}P`;
+
+      // 3. Render Student Master Grid
+      const studentGridBody = document.getElementById('studentGridBody');
+      const visibleDays = state.selectedDay === 'ALL' ? DAYS : [state.selectedDay];
+
+      studentGridBody.innerHTML = visibleDays.map(day => {
+        const slots = state.schedule[day];
+        const cellsHtml = slots.map((slot, pIdx) => {
+          const courseObj = COURSES[slot.course] || COURSES.FREE;
+          const isDimmed = state.highlightCourse !== 'ALL' && slot.course !== state.highlightCourse;
+          const typeBadge = slot.type === 'Lab'
+            ? 'bg-cyan-600 text-white'
+            : slot.type === 'Tutorial'
+            ? 'bg-amber-600 text-white'
+            : slot.course === 'FREE'
+            ? 'bg-slate-300 text-slate-700'
+            : courseObj.pillBg;
+
+          const cellMarkup = `
+            <td class="p-2 align-top border-r border-slate-100 ${isDimmed ? 'opacity-25' : ''}">
+              <button
+                type="button"
+                data-edit-day="${day}"
+                data-edit-period="${pIdx}"
+                class="student-slot-btn w-full text-left p-2.5 rounded-xl border ${courseObj.badgeBg} slot-card smooth-transition flex flex-col justify-between min-h-[82px]"
+              >
+                <div class="flex items-center justify-between gap-1 w-full">
+                  <span class="mono text-[10px] font-bold px-1.5 py-0.5 rounded ${typeBadge}">${slot.type.slice(0, 3).toUpperCase()}</span>
+                  <span class="mono text-[10px] font-semibold opacity-75">${slot.room}</span>
+                </div>
+                <div class="font-bold text-xs leading-snug mt-1.5">${courseObj.short}</div>
+                <div class="text-[10px] opacity-75 truncate mt-1">${courseObj.facultyName}</div>
+              </button>
+            </td>
+          `;
+
+          if (pIdx === 3) {
+            return cellMarkup + `
+              <td class="p-1.5 text-center align-middle bg-slate-100/80 border-r border-slate-200">
+                <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400 block">Lunch</span>
+              </td>
+            `;
+          }
+          return cellMarkup;
+        }).join('');
+
+        return `
+          <tr class="hover:bg-slate-50/40 smooth-transition">
+            <td class="py-3 px-4 font-extrabold text-main text-slate-900 border-r border-slate-200 bg-slate-50/50">
+              <div>${day}</div>
+              <div class="text-[10px] font-normal text-slate-400">7 Periods</div>
+            </td>
+            ${cellsHtml}
+          </tr>
+        `;
+      }).join('');
+
+      // Attach click listeners on Student timetable cells to open editor
+      document.querySelectorAll('.student-slot-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          openSlotEditor(btn.getAttribute('data-edit-day'), Number(btn.getAttribute('data-edit-period')));
+        });
+      });
+
+      // 4. Render Registered Course Directory Cards
+      const courseDirectoryGrid = document.getElementById('courseDirectoryGrid');
+      courseDirectoryGrid.innerHTML = ['QC', 'AVR', 'RL', 'DCO'].map(key => {
+        const c = COURSES[key];
+        let countL = 0, countT = 0, countP = 0;
+        DAYS.forEach(d => {
+          state.schedule[d].forEach(s => {
+            if (s.course === key) {
+              if (s.type === 'Lecture') countL++;
+              else if (s.type === 'Tutorial') countT++;
+              else if (s.type === 'Lab') countP++;
+            }
+          });
+        });
+        return `
+          <div class="surface-sub rounded-xl p-3.5 border border-slate-200 bg-slate-50/60 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="mono text-[11px] font-bold px-2 py-0.5 rounded ${c.pillBg}">${c.code}</span>
+                <span class="mono text-xs font-bold text-slate-600">${countL + countT + countP} hrs/wk</span>
+              </div>
+              <div class="font-bold text-xs text-main text-slate-900 mt-2">${c.name}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">${c.facultyName}</div>
+            </div>
+            <div class="mt-3 pt-2 border-t border-slate-200/80 flex items-center justify-between text-[11px] font-semibold text-slate-600 mono">
+              <span>L: ${countL}</span>
+              <span>T: ${countT}</span>
+              <span>P: ${countP}</span>
+              <span>${c.defaultRoom}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 5. Render Faculty Timetable & Workload Section
+      const selectedFac = FACULTY_LIST.find(f => f.id === state.selectedFacultyId) || FACULTY_LIST[0];
+      const facCourse = COURSES[selectedFac.courseKey];
+
+      // Update Faculty Selector Pills
+      const facultySelectorPills = document.getElementById('facultySelectorPills');
+      facultySelectorPills.innerHTML = FACULTY_LIST.map(f => {
+        const isSel = f.id === selectedFac.id;
+        return `
+          <button
+            type="button"
+            data-fac-id="${f.id}"
+            class="fac-pill-btn px-3 py-1.5 rounded-xl text-xs font-semibold smooth-transition ${
+              isSel ? 'bg-emerald-500 text-slate-950 shadow-sm' : 'bg-slate-800 text-slate-300 hover:text-white border border-slate-700'
+            }"
+          >
+            ${f.name}
+          </button>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.fac-pill-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedFacultyId = btn.getAttribute('data-fac-id');
+          renderAll();
+        });
+      });
+
+      // Calculate workload for selected faculty
+      let facLectures = 0, facLabs = 0, facTutorials = 0;
+      DAYS.forEach(d => {
+        state.schedule[d].forEach(s => {
+          if (s.course === selectedFac.courseKey) {
+            if (s.type === 'Lecture') facLectures++;
+            else if (s.type === 'Lab') facLabs++;
+            else if (s.type === 'Tutorial') facTutorials++;
+          }
+        });
+      });
+      const totalTeaching = facLectures + facLabs + facTutorials;
+
+      document.getElementById('selectedFacultyTitle').textContent = `${selectedFac.name} — Weekly Teaching & Consultation Schedule`;
+      document.getElementById('kpiActiveFacultyName').textContent = selectedFac.name;
+      document.getElementById('kpiActiveFacultyLoad').textContent = `${facCourse.short} • ${totalTeaching} hrs/wk`;
+
+      document.getElementById('facultyProfileStrip').innerHTML = `
+        <div>
+          <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Designation &amp; Role</span>
+          <span class="font-bold text-main text-slate-900">${selectedFac.role}</span>
+        </div>
+        <div>
+          <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Primary Subject Assigned</span>
+          <span class="font-bold text-indigo-600">${facCourse.code}: ${facCourse.name}</span>
+        </div>
+        <div>
+          <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Faculty Cabin &amp; Contact</span>
+          <span class="font-semibold text-main text-slate-800">${selectedFac.cabin}</span>
+        </div>
+        <div>
+          <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Weekly Teaching Load</span>
+          <span class="mono font-bold text-emerald-600">${totalTeaching} Periods (${facLectures}L, ${facTutorials}T, ${facLabs}P) + 3 Office Hrs</span>
+        </div>
+      `;
+
+      // Render Selected Faculty's 6-Day Grid
+      const facultyGridBody = document.getElementById('facultyGridBody');
+      facultyGridBody.innerHTML = DAYS.map(day => {
+        const slots = state.schedule[day];
+        const officePeriods = selectedFac.officeSlots[day] || [];
+
+        const cellsHtml = slots.map((slot, pIdx) => {
+          const isTeaching = slot.course === selectedFac.courseKey;
+          const isOfficeHour = !isTeaching && officePeriods.includes(pIdx);
+
+          let cellContent = '';
+          if (isTeaching) {
+            cellContent = `
+              <button
+                type="button"
+                data-edit-day="${day}"
+                data-edit-period="${pIdx}"
+                class="fac-slot-btn w-full text-left p-2.5 rounded-xl border-2 border-indigo-500 bg-indigo-50/90 text-indigo-950 slot-card smooth-transition flex flex-col justify-between min-h-[78px]"
+              >
+                <div class="flex items-center justify-between gap-1">
+                  <span class="mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-600 text-white">${slot.type.toUpperCase()}</span>
+                  <span class="mono text-[10px] font-bold text-indigo-700">${slot.room}</span>
+                </div>
+                <div class="font-bold text-xs mt-1.5">${facCourse.short}</div>
+                <div class="text-[10px] text-indigo-700 font-medium mt-0.5">CSE VII (Sec A)</div>
+              </button>
+            `;
+          } else if (isOfficeHour) {
+            cellContent = `
+              <div class="p-2.5 rounded-xl border border-amber-200 bg-amber-50/80 text-amber-900 flex flex-col justify-between min-h-[78px]">
+                <div class="flex items-center justify-between">
+                  <span class="mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500 text-white">OFFICE HR</span>
+                  <span class="mono text-[10px] font-semibold">Cabin</span>
+                </div>
+                <div class="font-semibold text-xs mt-1.5">Student Consultation</div>
+                <div class="text-[10px] opacity-75">Open Doubt Session</div>
+              </div>
+            `;
+          } else {
+            cellContent = `
+              <button
+                type="button"
+                data-edit-day="${day}"
+                data-edit-period="${pIdx}"
+                class="fac-slot-btn w-full text-left p-2.5 rounded-xl border border-dashed border-slate-200 hover:border-slate-300 text-slate-400 flex flex-col justify-center items-center min-h-[78px] smooth-transition"
+              >
+                <span class="text-[11px] font-medium">Research / Free</span>
+                <span class="text-[10px] opacity-70">Click to assign</span>
+              </button>
+            `;
+          }
+
+          const tdMarkup = `<td class="p-2 align-top border-r border-slate-100">${cellContent}</td>`;
+          if (pIdx === 3) {
+            return tdMarkup + `
+              <td class="p-1.5 text-center align-middle bg-slate-100/80 border-r border-slate-200">
+                <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400 block">Lunch</span>
+              </td>
+            `;
+          }
+          return tdMarkup;
+        }).join('');
+
+        return `
+          <tr class="hover:bg-slate-50/40 smooth-transition">
+            <td class="py-3 px-4 font-extrabold text-main text-slate-900 border-r border-slate-200 bg-slate-50/50">
+              <div>${day}</div>
+              <div class="text-[10px] font-normal text-slate-400">Faculty Log</div>
+            </td>
+            ${cellsHtml}
+          </tr>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.fac-slot-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          openSlotEditor(btn.getAttribute('data-edit-day'), Number(btn.getAttribute('data-edit-period')));
+        });
+      });
+
+      // 6. Render All-Faculty Summary Matrix Table
+      const facultySummaryTableBody = document.getElementById('facultySummaryTableBody');
+      facultySummaryTableBody.innerHTML = FACULTY_LIST.map(f => {
+        const c = COURSES[f.courseKey];
+        let lCnt = 0, pCnt = 0;
+        DAYS.forEach(d => {
+          state.schedule[d].forEach(s => {
+            if (s.course === f.courseKey) {
+              if (s.type === 'Lecture') lCnt++;
+              else pCnt++;
+            }
+          });
+        });
+        const isCurrent = f.id === state.selectedFacultyId;
+        return `
+          <tr class="hover:bg-slate-50/80 smooth-transition ${isCurrent ? 'bg-indigo-50/40' : ''}">
+            <td class="py-3.5 px-4">
+              <div class="font-bold text-main text-slate-900">${f.name}</div>
+              <div class="text-[11px] text-slate-400">${f.role}</div>
+            </td>
+            <td class="py-3.5 px-4">
+              <span class="mono text-[11px] font-bold px-2 py-0.5 rounded ${c.pillBg} mr-1.5">${c.code}</span>
+              <span class="font-semibold text-slate-700">${c.short}</span>
+            </td>
+            <td class="py-3.5 px-4 text-center mono text-slate-600">${f.cabin}</td>
+            <td class="py-3.5 px-4 text-center mono font-bold text-indigo-600">${lCnt} hrs</td>
+            <td class="py-3.5 px-4 text-center mono font-bold text-emerald-600">${pCnt} hrs</td>
+            <td class="py-3.5 px-4 text-center mono text-amber-700">3 hrs/wk</td>
+            <td class="py-3.5 px-4 text-right">
+              <button type="button" data-inspect-fac="${f.id}" class="inspect-fac-btn px-3 py-1 rounded-lg bg-slate-900 hover:bg-indigo-600 text-white text-xs font-semibold smooth-transition">
+                View Schedule
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.inspect-fac-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedFacultyId = btn.getAttribute('data-inspect-fac');
+          if (state.mode === 'student') {
+            setMode('faculty');
+          } else {
+            renderAll();
+          }
+        });
+      });
+    }
+
+    // --- SLOT EDITOR FUNCTIONS ---
+    function openSlotEditor(day, periodIdx) {
+      const slot = state.schedule[day][periodIdx];
+      document.getElementById('editSlotDay').value = day;
+      document.getElementById('editSlotPeriod').value = String(periodIdx);
+      document.getElementById('editSlotCourse').value = slot.course;
+      document.getElementById('editSlotType').value = slot.type;
+      document.getElementById('editSlotRoom').value = slot.room;
+      document.getElementById('modalSlotTitle').textContent = `Edit ${day} • Period ${periodIdx + 1} (${PERIOD_TIMES[periodIdx]})`;
+      document.getElementById('slotModal').classList.remove('hidden');
+    }
+
+    function setMode(newMode) {
+      state.mode = newMode;
+      document.querySelectorAll('.mode-tab').forEach(t => {
+        const isMatch = t.getAttribute('data-mode') === newMode;
+        t.className = isMatch
+          ? 'mode-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-sm smooth-transition'
+          : 'mode-tab px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white smooth-transition';
+      });
+      renderAll();
+    }
+
+    // --- CSV EXPORT ---
+    function exportTimetableCsv() {
+      const lines = [
+        'STUDENT MASTER TIMETABLE (B.TECH CSE - SEM VII)',
+        'Day,' + PERIOD_TIMES.map((t, i) => `"Period ${i + 1} (${t})"`).join(',')
+      ];
+      DAYS.forEach(day => {
+        const row = state.schedule[day].map(s => {
+          const c = COURSES[s.course] || COURSES.FREE;
+          return `"${c.short} [${s.type}] (${s.room} - ${c.facultyName})"`;
+        });
+        lines.push(`${day},${row.join(',')}`);
+      });
+
+      lines.push('');
+      lines.push('FACULTY WORKLOAD ROSTER');
+      lines.push('Faculty Name,Designation,Course Assigned,Cabin');
+      FACULTY_LIST.forEach(f => {
+        const c = COURSES[f.courseKey];
+        lines.push(`"${f.name}","${f.role}","${c.code} - ${c.name}","${f.cabin}"`);
+      });
+
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Academic-Student-Faculty-Timetable.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // --- EVENT LISTENERS ---
+    document.querySelectorAll('.mode-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        setMode(tab.getAttribute('data-mode'));
+      });
+    });
+
+    document.querySelectorAll('.day-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.selectedDay = btn.getAttribute('data-day');
+        document.querySelectorAll('.day-filter-btn').forEach(b => {
+          b.className = 'day-filter-btn px-2.5 py-1 rounded-lg text-xs font-medium text-slate-300 hover:text-white';
+        });
+        btn.className = 'day-filter-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-600 text-white';
+        renderAll();
+      });
+    });
+
+    document.getElementById('subjectHighlightSelect').addEventListener('change', (e) => {
+      state.highlightCourse = e.target.value;
+      renderAll();
+    });
+
+    document.getElementById('clearSubjectFilterBtn').addEventListener('click', () => {
+      state.highlightCourse = 'ALL';
+      document.getElementById('subjectHighlightSelect').value = 'ALL';
+      renderAll();
+    });
+
+    document.getElementById('openAddSlotModalBtn').addEventListener('click', () => {
+      openSlotEditor('Monday', 0);
+    });
+
+    document.getElementById('closeSlotModalBtn').addEventListener('click', () => {
+      document.getElementById('slotModal').classList.add('hidden');
+    });
+
+    document.getElementById('cancelSlotEditBtn').addEventListener('click', () => {
+      document.getElementById('slotModal').classList.add('hidden');
+    });
+
+    document.getElementById('editSlotCourse').addEventListener('change', (e) => {
+      const c = COURSES[e.target.value];
+      if (c) {
+        document.getElementById('editSlotRoom').value = c.defaultRoom;
+      }
+    });
+
+    document.getElementById('slotEditForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const day = document.getElementById('editSlotDay').value;
+      const periodIdx = Number(document.getElementById('editSlotPeriod').value);
+      const courseKey = document.getElementById('editSlotCourse').value;
+      const typeVal = document.getElementById('editSlotType').value;
+      const roomVal = document.getElementById('editSlotRoom').value.trim() || 'LH-302';
+
+      state.schedule[day][periodIdx] = {
+        course: courseKey,
+        type: typeVal,
+        room: roomVal
+      };
+
+      document.getElementById('slotModal').classList.add('hidden');
+      renderAll();
+    });
+
+    document.getElementById('exportCsvBtn').addEventListener('click', exportTimetableCsv);
+
+    document.getElementById('resetScheduleBtn').addEventListener('click', () => {
+      state.schedule = JSON.parse(JSON.stringify(initialSchedule));
+      state.selectedDay = 'ALL';
+      state.highlightCourse = 'ALL';
+      document.getElementById('subjectHighlightSelect').value = 'ALL';
+      renderAll();
+    });
+
+    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      state.darkMode = !state.darkMode;
+      document.body.classList.toggle('dark-mode', state.darkMode);
+    });
+
+    document.getElementById('printTimetableBtn').addEventListener('click', () => {
+      window.print();
+    });
+
+    // Initialize
+    renderAll();
+  </script>
+</body>
+</html>
